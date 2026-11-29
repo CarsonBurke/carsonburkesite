@@ -160,6 +160,7 @@ function Hero() {
   const toast = useToast();
   // A raw href needs the deploy's base in front of it; the router knows it.
   const postHref = useHref("/writing/screeps-reinforcement-learning");
+  const kaggleHref = useHref("/writing/kaggriculture");
 
   return (
     <section className="mx-auto max-w-5xl px-4 pt-14 pb-12">
@@ -174,8 +175,10 @@ function Hero() {
             <Ref tail="colony" href={postHref} label="Reinforcement learning in Screeps" />
             , and a fork of{" "}
             <Ref tail="CleanRL" href={REPOS.cleanrl} label="CarsonBurke/cleanrl on GitHub" />{" "}
-            where I do many ablations, as well as private solutions for Kaggle{" "}
-            <Ref tail="challenges" href={REPOS.kaggle} label="MarvinTMB on Kaggle" />.
+            where I do many ablations, as well as solutions for Kaggle{" "}
+            <Ref tail="challenges" href={REPOS.kaggle} label="MarvinTMB on Kaggle" />, most
+            recently 13th of 10,148 teams in{" "}
+            <Ref tail="Kaggriculture" href={kaggleHref} label="A Good League is All You Need" />.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-2">

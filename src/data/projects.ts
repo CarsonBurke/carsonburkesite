@@ -16,6 +16,44 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
+    id: "kaggriculture",
+    name: "Kaggriculture",
+    kicker: "Kaggle, PyTorch, Rust, PPO",
+    summary:
+      "My solution for Kaggle's Kaggriculture, a two player farming and market game. A small actor, behaviourally cloned on top leaderboard games and then trained in a self-play PPO league, finished 13th of 10,148 teams.",
+    tags: ["PyTorch", "Rust", "PPO", "LeJEPA", "Self-play"],
+    stats: [
+      { label: "Final rank", value: "13th of 10,148" },
+      { label: "Medal", value: "Gold" },
+      { label: "Actor params", value: "~947k" },
+      { label: "Training", value: "~10 h, one 5090" },
+    ],
+    details: [
+      "Behavioural cloning on replays of leaderboard games between players rated 2600 or higher, then PPO with only a terminal win, draw or loss reward. A win, draw or loss classifier critic seemed to beat every softer reward built on bank margin or asset liquidity.",
+      "Each wave of games mixes mirror self-play with a league of the learner's own past snapshots, ranked by how hard they are for it, while stale snapshots with an uncertain record are screened again. By the end, snapshots over 1,000 iterations older win 28% of their games against it.",
+      "Farms become 200 tile tokens and 20 economy tokens, and 26 decision states for units and market orders reason over them. A LeJEPA latent prediction objective trains the shared backbone alongside the policy, which sped learning up a lot.",
+      "A Rust reimplementation of the game runs batches of games in parallel and matches the official engine bit for bit, checked by a parity oracle after every transition.",
+    ],
+    links: [
+      { label: "Read the write-up", href: "/writing/kaggriculture" },
+      { label: "Code", href: "https://github.com/CarsonBurke/kaggriculture", external: true },
+      {
+        label: "Kaggle write-up",
+        href: "https://www.kaggle.com/competitions/kaggriculture/writeups/a-good-league-is-all-you-need",
+        external: true,
+      },
+    ],
+    media: [
+      {
+        ...media("kaggriculture-predecessor-win-rate.webp"),
+        alt: "Bar chart of each archived snapshot's win rate against the final policy, rising from about 15% for the earliest snapshots to about 50% for the last 100 iterations",
+        caption:
+          "How often each archived snapshot beats the final policy. The league kept the learner ahead of its own past.",
+        fit: "contain",
+      },
+    ],
+  },
+  {
     id: "trading-bot",
     name: "Trading bot 0",
     kicker: "Rust, PPO, IBKR, tch-rs",
