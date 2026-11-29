@@ -4,6 +4,7 @@ import remarkGfm from "remark-gfm";
 import { NEW_TAB } from "../lib/links.ts";
 import { media } from "../lib/media.ts";
 import { ExternalIcon } from "./Icon.tsx";
+import { ThemedImage } from "./ThemedImage.tsx";
 
 const FIGURE_SHADOW = "0 0 0 1px var(--card-shade-color)";
 
@@ -84,26 +85,20 @@ function Gallery({ source }: { source: string }) {
 
   return (
     <div className="my-8 grid gap-4 sm:grid-cols-2">
-      {items.map(({ file, caption, alt }) => {
-        const { src, width, height } = media(file);
-        return (
-          <figure key={file} className="m-0">
-            <img
-              src={src}
-              width={width}
-              height={height}
-              // Empty alt when the caption already carries the description, so a
-              // screen reader reads the sentence once instead of twice.
-              alt={alt}
-              loading="lazy"
-              decoding="async"
-              className="h-auto w-full rounded-[12px]"
-              style={{ boxShadow: FIGURE_SHADOW }}
-            />
-            <figcaption className="caption dimmed mt-2">{caption}</figcaption>
-          </figure>
-        );
-      })}
+      {items.map(({ file, caption, alt }) => (
+        <figure key={file} className="m-0">
+          {/* Empty alt when the caption already carries the description, so a
+              screen reader reads the sentence once instead of twice. */}
+          <ThemedImage
+            image={media(file)}
+            alt={alt}
+            label={caption}
+            className="h-auto w-full rounded-[12px]"
+            style={{ boxShadow: FIGURE_SHADOW }}
+          />
+          <figcaption className="caption dimmed mt-2">{caption}</figcaption>
+        </figure>
+      ))}
     </div>
   );
 }
@@ -167,21 +162,15 @@ const components: Components = {
       </a>
     );
   },
-  img: ({ src, alt }) => {
-    const { src: resolved, width, height } = media(typeof src === "string" ? src : "");
-    return (
-      <img
-        src={resolved}
-        width={width}
-        height={height}
-        alt={alt ?? ""}
-        loading="lazy"
-        decoding="async"
-        className="h-auto w-full rounded-[12px]"
-        style={{ boxShadow: FIGURE_SHADOW }}
-      />
-    );
-  },
+  img: ({ src, alt, title }) => (
+    <ThemedImage
+      image={media(typeof src === "string" ? src : "")}
+      alt={alt ?? ""}
+      label={title}
+      className="h-auto w-full rounded-[12px]"
+      style={{ boxShadow: FIGURE_SHADOW }}
+    />
+  ),
   table: ({ children }) => (
     <div className="card my-8 overflow-x-auto">
       <table className="w-full border-collapse text-left">{children}</table>

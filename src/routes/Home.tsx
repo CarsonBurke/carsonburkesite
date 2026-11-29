@@ -10,6 +10,7 @@ import {
   ListIcon,
   MailIcon,
 } from "../components/Icon.tsx";
+import { ThemedImage } from "../components/ThemedImage.tsx";
 import { useToast } from "../components/Toast.tsx";
 import { POSTS, formatDate } from "../content/posts.ts";
 import { PROJECTS, SMALLER_THINGS, type Project } from "../data/projects.ts";
@@ -331,21 +332,15 @@ function ProjectCard({ project }: { project: Project }) {
               project.media.length > 1 ? "mt-5 grid gap-4 sm:grid-cols-2" : "mt-5 grid gap-4"
             }
           >
-            {project.media.map(({ src, width, height, alt, caption }) => (
-              <figure key={src} className="m-0">
+            {project.media.map(({ alt, caption, ...image }) => (
+              <figure key={image.src} className="m-0">
                 {/* Terminal captures are far wider than the column, so a click gets the pixels back. */}
-                <a href={src} className="block" {...NEW_TAB}>
-                  <img
-                    src={src}
-                    width={width}
-                    height={height}
-                    alt={alt}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-auto w-full cursor-zoom-in rounded-[9px]"
-                    style={{ boxShadow: "0 0 0 1px var(--card-shade-color)" }}
-                  />
-                </a>
+                <ThemedImage
+                  image={image}
+                  alt={alt}
+                  className="h-auto w-full rounded-[9px]"
+                  style={{ boxShadow: "0 0 0 1px var(--card-shade-color)" }}
+                />
                 <figcaption className="caption dimmed mt-2">{caption}</figcaption>
               </figure>
             ))}
@@ -407,17 +402,11 @@ function ProjectTile({ project }: { project: Project }) {
   return (
     <article className="card overflow-hidden">
       {image && (
-        <a href={image.src} className="block" {...NEW_TAB}>
-          <img
-            src={image.src}
-            width={image.width}
-            height={image.height}
-            alt={image.alt}
-            loading="lazy"
-            decoding="async"
-            className="aspect-[16/9] w-full object-cover object-top"
-          />
-        </a>
+        <ThemedImage
+          image={image}
+          alt={image.alt}
+          className={`aspect-[16/9] w-full ${image.fit === "contain" ? "object-contain" : "object-cover object-top"}`}
+        />
       )}
       <div className="p-4">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">

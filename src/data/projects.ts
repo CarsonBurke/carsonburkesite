@@ -10,7 +10,8 @@ export type Project = {
   details: string[];
   caveat?: string;
   links: { label: string; href: string; external?: boolean }[];
-  media?: (Media & { alt: string; caption: string })[];
+  /** `contain` keeps a chart whole in the 16:9 gallery tile, where a screenshot would be cropped. */
+  media?: (Media & { alt: string; caption: string; fit?: "contain" })[];
 };
 
 export const PROJECTS: Project[] = [

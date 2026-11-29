@@ -55,7 +55,8 @@ Beyond GitHub flavoured markdown there are three extra fences.
 - ` ```youtube ` takes `videoId :: caption` and embeds the video at 16 by 9.
 
 Reading time is computed from the body, and images are loaded lazily with their intrinsic
-size set at build time.
+size set at build time. An image `name.webp` with a sibling `name.dark.webp` follows the
+theme: the dark file is shown in the dark theme, and only the visible one is downloaded.
 
 ## Deployment
 
