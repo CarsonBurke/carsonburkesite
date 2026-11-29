@@ -1,0 +1,57 @@
+flowchart TB
+    tiles["<b>200 farm tiles</b><br/>both 10×10 farms"]
+    economy["<b>20 economy tokens</b><br/>market · town · farms"]
+    ownunits["<b>16 own-unit slots</b>"]
+    private["<b>Opponent private state</b><br/>seeds · shed · inventories"]
+
+    subgraph backbone["Shared backbone"]
+        direction TB
+        farm["<b>Farm-local transformer</b> ×2<br/>per farm · axial 2D RoPE"]
+        reason["<b>Entity reasoning</b> ×4<br/>16 unit + 10 market states<br/>attend to each other, then<br/>to tile and economy tokens"]
+        farm --> reason
+    end
+    tiles --> farm
+    ownunits --> reason
+    economy -- "memory and<br/>modulation" --> reason
+
+    subgraph actor["Actor"]
+        direction TB
+        readout["Cross-attention readout"]
+        units["<b>Unit heads</b><br/>68 primitives<br/>legality masks · navigation"]
+        market["<b>Market heads</b><br/>order kind → quantity<br/>ledger updated per order"]
+        readout --> units & market
+    end
+
+    subgraph jepa["LeJEPA world model · training only"]
+        direction TB
+        predictor["<b>Predictor</b><br/>projected belief<br/>+ executed action"]
+        target["Projected belief<br/>at the next state"]
+        jepaLoss{{"prediction loss + SIGReg"}}
+        predictor --> jepaLoss
+        target --> jepaLoss
+    end
+
+    subgraph critic["Centralized critic"]
+        direction TB
+        tower["<b>Private tower</b><br/>cross-attends into the belief"]
+        wdl["<b>W/D/L head</b><br/>value = P(win) − P(loss)"]
+        tower --> wdl
+    end
+
+    reason -- "belief: 26 states<br/>+ 220 source tokens" --> readout
+    reason --> predictor
+    reason -. "next state" .-> target
+    reason -. "detached" .-> tower
+    private --> tower
+
+    ppoLoss{{"PPO clipped surrogate"}}
+    units & market -- "log-probabilities" --> ppoLoss
+    wdl -- "advantage =<br/>outcome − value" --> ppoLoss
+    outcome(["Game outcome"]) -- "cross-entropy target" --> wdl
+    outcome --> ppoLoss
+
+    class farm,readout,units,market,tower,wdl step
+    class reason focal
+    class tiles,economy,ownunits,private,outcome input
+    class ppoLoss,jepaLoss loss
+    class predictor,target trainonly
