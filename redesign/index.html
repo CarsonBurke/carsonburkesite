@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Carson Burke</title>
+    <meta
+      name="description"
+      content="Reinforcement learning on one GPU. A Kaggle gold in Kaggriculture, a policy that plays a whole Screeps colony, and the ablations behind them."
+    />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f5f1" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111113" />
+    <link rel="preload" href="assets/fonts/AdwaitaSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/site.css" />
+    <link rel="icon" href="assets/media/avatar.webp" />
+    <script type="module" src="assets/site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+
+    <header class="masthead">
+      <div class="wrap">
+        <a class="brand" href="index.html" aria-label="Carson Burke, home">
+          <img src="assets/media/avatar.webp" width="26" height="26" alt="" />
+          Carson Burke
+        </a>
+        <nav class="nav" aria-label="Sections">
+          <a href="#work">Work</a>
+          <a href="#writing">Writing</a>
+          <a class="optional" href="#about">About</a>
+          <button class="theme-toggle" type="button" data-theme-toggle>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <path d="M8 1.75a6.25 6.25 0 0 1 0 12.5Z" fill="currentColor" />
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <div class="intro">
+        <p class="eyebrow">Reinforcement learning · Rust · Linux</p>
+        <h1 id="hero-title">I train agents on <em>one&nbsp;GPU</em> and write down what worked.</h1>
+        <p class="lede">
+          Self-taught. Most recently a gold medal in Kaggle's
+          <a href="writing.html">Kaggriculture</a>: 13th of 10,148 teams with a 947k parameter
+          policy, behaviour cloned and then trained in a self-play league for ten hours on an
+          RTX&nbsp;5090.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="writing.html">
+            Read the Kaggriculture writeup
+            <svg class="arrow" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </a>
+          <a class="btn" href="https://github.com/CarsonBurke">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z" /></svg>
+            GitHub
+          </a>
+          <a class="btn" href="mailto:carsonburke22@gmail.com">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="3.25" width="12.5" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="m2.5 4.5 5.5 4 5.5-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg>
+            Email
+          </a>
+        </div>
+        </div>
+
+        <div class="receipts" aria-label="Results" role="group">
+          <a class="receipt lead" href="writing.html">
+            <span class="figure num">13th<small> / 10,148</small></span>
+            <span class="what">Kaggriculture, gold</span>
+            <span class="note">BC, then a PPO self-play league. Kaggle, October 2026.</span>
+          </a>
+          <a class="receipt" href="#screeps">
+            <span class="figure num">7,600<small> ticks</small></span>
+            <span class="what">Screeps colony to RCL3</span>
+            <span class="note">The cloned policy was still at RCL2 after 40,000.</span>
+          </a>
+          <a class="receipt" href="#cleanrl">
+            <span class="figure num">~25</span>
+            <span class="what">Ablation families</span>
+            <span class="note">Each run registered with a prediction and a kill bar first.</span>
+          </a>
+          <a class="receipt" href="#minimon">
+            <span class="figure num">20</span>
+            <span class="what">Merged upstream PRs</span>
+            <span class="note">To minimon-applet, the COSMIC system monitor.</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="section wrap" id="work" aria-labelledby="work-title">
+        <div class="section-head">
+          <h2 id="work-title">Selected work</h2>
+          <span class="count">05 projects</span>
+        </div>
+
+        <article class="feature" aria-labelledby="kagg-title">
+          <div>
+            <p class="eyebrow">Featured · Kaggle competition</p>
+            <h3 id="kagg-title"><a href="writing.html">A good league is all you need</a></h3>
+            <p class="blurb">
+              A small entity-attention policy cloned from top leaderboard games, then trained
+              against its own hardest past selves. The league is what made it strong: the final
+              policy beats its own archive, and its archive beats almost everyone else.
+            </p>
+            <dl class="spec">
+              <dt>Result</dt>
+              <dd><span class="num">13th</span> of <span class="num">10,148</span> teams, gold medal</dd>
+              <dt>Model</dt>
+              <dd>~947k parameter actor on a LeJEPA backbone, win/draw/loss critic</dd>
+              <dt>Training</dt>
+              <dd>Behaviour cloning, then self-play PPO with a hardness-ranked league</dd>
+              <dt>Compute</dt>
+              <dd>About 10 hours on one RTX 5090, with an exact Rust simulator</dd>
+            </dl>
+            <div class="actions">
+              <a class="btn primary" href="writing.html">
+                Read the writeup
+                <svg class="arrow" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </a>
+              <a class="btn" href="https://github.com/CarsonBurke/kaggriculture">Code</a>
+              <a class="btn" href="https://www.kaggle.com/competitions/kaggriculture/writeups/a-good-league-is-all-you-need">On Kaggle</a>
+            </div>
+          </div>
+
+          <figure class="chart" id="pred-home" data-chart="predecessors">
+            <h4 class="chart-title" id="pred-home-title">How often each past snapshot beats the final policy</h4>
+            <p class="chart-sub" id="pred-home-desc">
+              239 archived snapshots in archive order. The line pools neighbours with a 90% band;
+              a draw counts as half a win.
+            </p>
+            <div class="chart-plot" aria-label="Interactive chart. Use the arrow keys to read each snapshot.">
+              <div class="tip" role="status"></div>
+            </div>
+            <details>
+              <summary>Show as a table</summary>
+              <table>
+                <thead><tr><th>Snapshot</th><th>Win rate</th><th>90% interval</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </details>
+          </figure>
+        </article>
+
+        <ul class="work" style="margin-top: 3rem; border-top: 1px solid var(--rule)">
+          <li id="screeps">
+            <a href="#">
+              <span class="year">2026</span>
+              <div class="body">
+                <h3>Screeps RL <span class="arrow" aria-hidden="true">→</span></h3>
+                <p>One 1.57M parameter model plays an entire Screeps colony, cloned from my hand-written bot and then trained with PPO against the real engine.</p>
+                <span class="tags">PyTorch · PPO · ViT · entity transformer</span>
+              </div>
+              <span class="result"><span class="figure num">82.7 vs 20.0</span><span class="label">Score per tick, sampled starts against tick-zero starts</span></span>
+              <span class="thumb"><img src="assets/media/screeps-ppo-economy.webp" alt="" loading="lazy" width="520" height="520" /></span>
+            </a>
+          </li>
+          <li id="trading">
+            <a href="#">
+              <span class="year">2025–26</span>
+              <div class="body">
+                <h3>Trading bot 0 <span class="arrow" aria-hidden="true">→</span></h3>
+                <p>A Rust transformer reads 6,000 steps of price history per ticker and PPO trains it to hold a target portfolio weight, all the way from IBKR ingest to a terminal dashboard.</p>
+                <span class="tags">Rust · tch-rs · PPO · Ratatui</span>
+              </div>
+              <span class="result"><span class="figure num">+11.8%</span><span class="label">Best benchmarked episode against an equal-weight index, backtested</span></span>
+              <span class="thumb"><img src="assets/media/tb-6-ticker-assets-benchmarked.webp" alt="" loading="lazy" width="3546" height="827" /></span>
+            </a>
+          </li>
+          <li id="cleanrl">
+            <a href="#">
+              <span class="year">2025–26</span>
+              <div class="body">
+                <h3>CleanRL experiments <span class="arrow" aria-hidden="true">→</span></h3>
+                <p>A fork of CleanRL I use as a lab: papers I find compelling, reimplemented on one harness so the results compare, with an append-only ledger per family.</p>
+                <span class="tags">PyTorch · TD7 · PPO · MuJoCo</span>
+              </div>
+              <span class="result"><span class="figure num">17,122 vs 16,043</span><span class="label">State-dependent noise on TD7 at 1M steps, single seed</span></span>
+              <span class="thumb"><img src="assets/media/cleanrl-ablations.webp" alt="" loading="lazy" width="1342" height="890" /></span>
+            </a>
+          </li>
+          <li id="minimon">
+            <a href="#">
+              <span class="year">2025</span>
+              <div class="body">
+                <h3>minimon-applet <span class="arrow" aria-hidden="true">→</span></h3>
+                <p>A COSMIC panel applet for CPU, memory, network, disk and GPU. I redesigned its settings, added per-sensor configuration, and packaged it for Flathub.</p>
+                <span class="tags">Rust · iced · COSMIC · Flatpak</span>
+              </div>
+              <span class="result"><span class="figure num">20 PRs</span><span class="label">Merged upstream, 119 stars</span></span>
+              <span class="thumb"><img src="assets/media/minimon-applet.webp" alt="" loading="lazy" width="890" height="526" /></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="section wrap" id="writing" aria-labelledby="writing-title">
+        <div class="section-head">
+          <h2 id="writing-title">Writing</h2>
+          <span class="count">Handwritten, no AI prose</span>
+        </div>
+        <ul class="posts">
+          <li>
+            <a href="writing.html">
+              <time class="num" datetime="2026-10-27">27 Oct 2026</time>
+              <div>
+                <h3>A good league is all you need</h3>
+                <p>A small network with light behaviour cloning and an extensive self-play league. 13th of 10,148 in Kaggriculture.</p>
+              </div>
+              <span class="len">2 min</span>
+            </a>
+          </li>
+          <li>
+            <a href="#">
+              <time class="num" datetime="2026-08-17">17 Aug 2026</time>
+              <div>
+                <h3>Reinforcement learning in Screeps</h3>
+                <p>Behavioural cloning from my old bot, then PPO against the real engine. The policy learns to harvest and haul well, and it stops building.</p>
+              </div>
+              <span class="len">4 min</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="section wrap" id="smaller" aria-labelledby="smaller-title">
+        <div class="section-head">
+          <h2 id="smaller-title">Smaller things</h2>
+          <span class="count">Tools I use every day</span>
+        </div>
+        <ul class="smaller">
+          <li><a href="https://github.com/The-International-Screeps-Bot/The-International-Open-Source"><b>The International</b><span>An open source Screeps bot, written by hand, and the teacher for my Screeps RL.</span></a></li>
+          <li><a href="https://github.com/CarsonBurke/mlqueue"><b>mlqueue</b><span>A machine-wide queue for ML jobs that admits runs by how many share the GPU.</span></a></li>
+          <li><a href="https://github.com/CarsonBurke/cTasks"><b>cTasks</b><span>A task and process viewer for Linux, written with iced.</span></a></li>
+          <li><a href="https://github.com/CarsonBurke/screeps-arena-videoizer"><b>screeps-arena-videoizer</b><span>Records Screeps Arena replays headlessly and batches them into video.</span></a></li>
+          <li><a href="https://github.com/CarsonBurke/tts"><b>tts</b><span>A cross platform text to speech CLI for spoken status updates.</span></a></li>
+          <li><a href="https://github.com/CarsonBurke/tensorwatch"><b>tensorwatch</b><span>A TensorBoard multiplexer and job queue UI.</span></a></li>
+        </ul>
+      </section>
+
+      <section class="section wrap" id="about" aria-labelledby="about-title">
+        <div class="section-head">
+          <h2 id="about-title">About</h2>
+        </div>
+        <div class="about">
+          <div>
+            <p>
+              I'm a self-taught machine learning programmer and software developer. I train models
+              on my own hardware, mostly reinforcement learning, and I learn the most from Kaggle
+              competitions and from ablating ideas out of papers.
+            </p>
+            <p>
+              If you want to talk about any of it, send me an email or open an issue on one of the
+              repositories.
+            </p>
+          </div>
+          <ul class="contact">
+            <li>
+              <button type="button" data-copy="carsonburke22@gmail.com">
+                <span class="k">Email</span><span class="v">carsonburke22@gmail.com</span><span class="eyebrow" data-status>Copy</span>
+              </button>
+            </li>
+            <li><a href="https://github.com/CarsonBurke"><span class="k">GitHub</span><span class="v">CarsonBurke</span><span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://www.kaggle.com/marvintmb"><span class="k">Kaggle</span><span class="v">MarvinTMB</span><span aria-hidden="true">↗</span></a></li>
+            <li><span class="static"><span class="k">Hardware</span><span class="v">One RTX 5090, CachyOS with niri</span></span></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <span>Carson Burke · Posts are handwritten. Notes tagged “ai summary” are not.</span>
+        <a href="https://github.com/CarsonBurke/carsonburkesite">Source for this site ↗</a>
+      </div>
+    </footer>
+  </body>
+</html>

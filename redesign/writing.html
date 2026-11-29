@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A good league is all you need, Carson Burke</title>
+    <meta name="description" content="A small network with light behaviour cloning and an extensive self-play league. 13th of 10,148 teams in Kaggriculture." />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f5f1" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111113" />
+    <link rel="preload" href="assets/fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/site.css" />
+    <link rel="icon" href="assets/media/avatar.webp" />
+    <script type="module" src="assets/site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+
+    <header class="masthead">
+      <div class="wrap">
+        <a class="brand" href="index.html" aria-label="Carson Burke, home">
+          <img src="assets/media/avatar.webp" width="26" height="26" alt="" />
+          Carson Burke
+        </a>
+        <nav class="nav" aria-label="Sections">
+          <a href="index.html#work">Work</a>
+          <a href="index.html#writing" aria-current="page">Writing</a>
+          <a class="optional" href="index.html#about">About</a>
+          <button class="theme-toggle" type="button" data-theme-toggle>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <path d="M8 1.75a6.25 6.25 0 0 1 0 12.5Z" fill="currentColor" />
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <article>
+        <header class="article-head wrap">
+          <a class="crumb" href="index.html#writing">
+            <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H3M7 3.5 2.5 8 7 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            Writing · Kaggle
+          </a>
+          <h1>A good league is all you need</h1>
+          <p class="dek">Small network with light behavioural cloning and extensive self play league RL.</p>
+          <div class="byline">
+            <time datetime="2026-10-27">27 October 2026</time>
+            <span>2 min read</span>
+            <span class="hand" title="Written by hand, without AI prose">
+              <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 1.75 14.25 4.5 5.5 13.25 2 14l.75-3.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg>
+              handwritten
+            </span>
+          </div>
+        </header>
+
+        <div class="article-grid wrap">
+          <nav class="toc" aria-label="Contents">
+            <span class="eyebrow">Contents</span>
+            <ol>
+              <li><a href="#highlights">Highlights</a></li>
+              <li><a href="#pipeline">Pipeline</a></li>
+              <li><a href="#league">The league</a></li>
+              <li><a href="#run">The final run</a></li>
+            </ol>
+          </nav>
+
+          <aside class="aside" aria-label="Result">
+            <div class="sheet">
+              <span class="eyebrow">Final rank</span>
+              <p class="rank">13th <small>of 10,148</small></p>
+              <span class="medal"><i aria-hidden="true"></i>Gold medal</span>
+              <dl class="spec">
+                <dt>Competition</dt>
+                <dd>Kaggriculture, Kaggle featured, closed 14 Oct 2026</dd>
+                <dt>Actor</dt>
+                <dd class="num">~947k params</dd>
+                <dt>Compute</dt>
+                <dd>~10 h on one RTX 5090</dd>
+                <dt>Method</dt>
+                <dd>BC on ≥2600-rated games, then a PPO self-play league</dd>
+              </dl>
+              <div class="links">
+                <a class="btn" href="https://github.com/CarsonBurke/kaggriculture">Code and diagrams <span aria-hidden="true">↗</span></a>
+                <a class="btn" href="https://www.kaggle.com/competitions/kaggriculture/writeups/a-good-league-is-all-you-need">Writeup on Kaggle <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+            <p class="sidenote">
+              <span class="ai-tag">ai note</span>
+              <b>Posterior σ.</b> Each archived snapshot keeps a Beta posterior over its score
+              against the learner, and the uncertain ones are screened again, so an old snapshot
+              that has become hard again gets found.
+            </p>
+          </aside>
+
+          <div class="prose">
+            <p class="lead">
+              I was pretty excited to apply what I learned from the Orbit Wars competition here. I
+              tried out a lot of ideas, and some of them worked quite well.
+            </p>
+            <p>
+              I trained an ~947k parameter actor for about 10 hours on an RTX 5090. Behavioural
+              Cloning on leaderboard data from Sept. 27/28 and then a PPO self play league.
+            </p>
+            <h2 id="highlights">Highlights</h2>
+            <ul>
+              <li>About 2 hours before submission I recognized it was buying 3/4 land plots every game, so I gave it an entropy bonus. It seemed to improve its movement and trading Δ, but did not fix its collapsed strategy in time.</li>
+              <li>I should have pretrained my critic on either the leaderboard data I cloned or my BC'd actor, and then it probably wouldn't have suffered from said strategy collapse.</li>
+              <li>An ~800k parameter <a href="https://arxiv.org/html/2511.08544v3">lejepa</a> backbone improved learning speed a lot, and made it easier to share parameters between the actor and critic without worrying about gradient conflict.</li>
+              <li>A good league is incredibly important. You want only the toughest opponents, but that is a dynamic class, so I did screening of old versions with high posterior σ.</li>
+              <li>Win/Draw/Loss CE critic seems to perform better than any soft reward based on bank-margin, or dense rewards on asset liquidity (which I figured might work as a proxy for final bank).</li>
+            </ul>
+          </div>
+
+          <figure class="wide" id="pipeline">
+            <div class="flow" role="list" aria-label="Training pipeline">
+              <div class="stage" role="listitem"><b>Replays</b><span>Hosted games where both players are rated ≥ 2600, kept only if the official engine reproduces them</span></div>
+              <div class="stage" role="listitem"><b>Behaviour cloning</b><span>Actor and LeJEPA objective, 16 epochs</span></div>
+              <div class="stage focal" role="listitem"><b>Self-play PPO</b><span>168 mirror and 64 league games per wave, terminal win / draw / loss reward</span></div>
+              <div class="stage" role="listitem"><b>Hardness selector</b><span>Picks the archived snapshots the learner scores worst against</span></div>
+              <div class="stage" role="listitem"><b>Screen and submit</b><span>Gates against the public v27 agent on unseen seeds</span></div>
+            </div>
+            <figcaption class="figure-caption">The training pipeline, from the repository's diagram. Numbers are the submitted run's.</figcaption>
+          </figure>
+
+          <figure class="wide chart" id="league" data-chart="predecessors">
+            <h3 class="chart-title" id="league-title">How often each predecessor beats the final policy, iteration 3,379</h3>
+            <p class="chart-sub" id="league-desc">
+              Each bar is one of 239 archived snapshots, in archive order; the archive's spacing
+              doubles with age, so the axis is roughly logarithmic. The line pools neighbours with
+              a 90% band. A draw counts as half a win.
+            </p>
+            <div class="chart-plot" aria-label="Interactive chart. Use the arrow keys to read each snapshot.">
+              <div class="tip" role="status"></div>
+            </div>
+            <details>
+              <summary>Show as a table</summary>
+              <table>
+                <thead><tr><th>Snapshot</th><th>Win rate</th><th>90% interval</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </details>
+          </figure>
+
+          <figure class="wide" id="run">
+            <a class="zoom" href="assets/media/kaggriculture-tensorboard.webp">
+              <img src="assets/media/kaggriculture-tensorboard.webp" width="2754" height="1906" loading="lazy" alt="TensorBoard economy panels for the final run: mean absolute bank margin falls from 25,000 to about 1,500, while mean, median and 10th percentile bank rise over 3,379 iterations" />
+            </a>
+            <figcaption class="figure-caption">My final run before submission, in TensorBoard. Click for full size.</figcaption>
+          </figure>
+
+          <footer class="article-foot">
+            <span class="eyebrow">Next</span>
+            <a class="next" href="index.html#writing">
+              <span class="eyebrow">17 Aug 2026 · 4 min</span>
+              <b>Reinforcement learning in Screeps</b>
+            </a>
+          </footer>
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <span>Carson Burke</span>
+        <a href="https://github.com/CarsonBurke/carsonburkesite">Source for this site ↗</a>
+      </div>
+    </footer>
+  </body>
+</html>
