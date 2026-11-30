@@ -13,7 +13,7 @@ const CARD_FALLBACK_BG = { r: 0x1d, g: 0x1d, b: 0x20 };
 const SITE = {
   name: "Carson Burke",
   description:
-    "Machine learning, Rust, and Linux desktop software. Trading agents, a Screeps colony policy, CleanRL ablations, COSMIC applets.",
+    "Machine learning, Rust, and Linux desktop software. A Kaggle gold medal, trading agents, a Screeps colony policy, CleanRL ablations, COSMIC applets.",
   origin: process.env.SITE_ORIGIN ?? "https://carsonburke.com",
 };
 

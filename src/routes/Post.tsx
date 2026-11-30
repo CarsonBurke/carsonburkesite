@@ -64,6 +64,14 @@ export function Post() {
   );
 }
 
+/** Names the site a post is shared on, so the button says where it leads. */
+function discussionLabel(url: string) {
+  const host = new URL(url).hostname.replace(/^www\./, "");
+  if (host === "reddit.com") return "Discussion on Reddit";
+  if (host === "kaggle.com") return "Write-up on Kaggle";
+  return "Discussion";
+}
+
 /** The video and the code are the two things a reader asks for, so both ends of the post carry them. */
 function SourceLinks({ post }: { post: PostData }) {
   return (
@@ -82,7 +90,7 @@ function SourceLinks({ post }: { post: PostData }) {
       )}
       {post.discussion && (
         <a className="adw-button no-underline" href={post.discussion} {...NEW_TAB}>
-          Discussion on Reddit
+          {discussionLabel(post.discussion)}
           <ExternalIcon size={13} className="dimmed" />
         </a>
       )}
