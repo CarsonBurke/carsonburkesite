@@ -18,7 +18,7 @@ import { PROJECTS, SMALLER_THINGS, type Project } from "../data/projects.ts";
 import { SETUP_PAGES, type SetupPageId } from "../data/setup-pages.ts";
 import { NEW_TAB, REPOS } from "../lib/links.ts";
 
-const EMAIL = "carsonburke22@gmail.com";
+const EMAIL = "carson@carsonburke.com";
 
 const FACTS: { label: string; value: string; page?: SetupPageId }[] = [
   { label: "Focus", value: "Machine learning, mostly reinforcement learning" },
