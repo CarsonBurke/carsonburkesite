@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import avatar from "../assets/avatar.webp";
 import { AppearanceMenu } from "./AppearanceMenu.tsx";
+import { SetupMenu } from "./SetupMenu.tsx";
+
+// Under 360px every pixel counts for the five items to fit beside the avatar.
+const NAV_ITEM =
+  "adw-button flat !px-1 text-[0.85rem] no-underline min-[360px]:!px-1.5 min-[360px]:text-[0.9rem] sm:!px-3 sm:text-[1rem]";
 
 const SECTIONS = [
   { id: "writing", label: "Writing" },
@@ -65,7 +70,7 @@ export function HeaderBar() {
         Skip to content
       </a>
 
-      <div className="mx-auto flex min-h-[47px] max-w-5xl items-center gap-1 px-3 py-[6px] sm:gap-2">
+      <div className="mx-auto flex min-h-[47px] max-w-5xl items-center gap-1 px-2 py-[6px] sm:gap-2 sm:px-3">
         {/* One brand control on every route: the avatar and the name go home. */}
         <Link
           to="/"
@@ -80,12 +85,11 @@ export function HeaderBar() {
             alt=""
             className="h-[24px] w-[24px] shrink-0 rounded-[5px]"
           />
-          {/* Under 360px the avatar carries the link alone so the nav still fits. */}
-          <span className="hidden min-[360px]:inline sm:hidden">Carson</span>
+          {/* On phones the avatar carries the link alone so all five nav items fit. */}
           <span className="hidden sm:inline">Carson Burke</span>
         </Link>
 
-        <nav className="ml-auto flex items-center gap-0.5 sm:gap-1" aria-label="Sections">
+        <nav className="ml-auto flex items-center min-[360px]:gap-0.5 sm:gap-1" aria-label="Sections">
           {SECTIONS.map(({ id, label }) =>
             // Off the home route this must go through the router, or an
             // origin-absolute href would drop the /carsonburkesite/ base.
@@ -93,7 +97,7 @@ export function HeaderBar() {
               <a
                 key={id}
                 href={`#${id}`}
-                className="adw-button flat !px-1.5 text-[0.9rem] no-underline sm:!px-3 sm:text-[1rem]"
+                className={NAV_ITEM}
                 style={
                   active === id
                     ? {
@@ -111,12 +115,13 @@ export function HeaderBar() {
               <Link
                 key={id}
                 to={{ pathname: "/", hash: `#${id}` }}
-                className="adw-button flat !px-1.5 text-[0.9rem] no-underline sm:!px-3 sm:text-[1rem]"
+                className={NAV_ITEM}
               >
                 {label}
               </Link>
             ),
           )}
+          <SetupMenu className={NAV_ITEM} />
           <AppearanceMenu />
         </nav>
       </div>

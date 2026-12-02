@@ -23,6 +23,12 @@ a Latte accent is too light for text or a button label, the site uses the same h
 OKLab lightness, chosen to reach 4.5:1 for text and 3:1 for buttons. An explicit choice is
 saved in `localStorage`, and `system` keeps tracking the operating system.
 
+## Setup pages
+
+`/setup/hardware` and `/setup/software` are built from `src/data/setup.ts`. Their titles and
+summaries, shared with the header's Setup menu and the build's meta tags, are in
+`src/data/setup-pages.ts`.
+
 ## Development
 
 ```bash

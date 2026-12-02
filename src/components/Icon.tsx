@@ -165,3 +165,26 @@ export function GridIcon({ size = 16, className }: IconProps) {
     </svg>
   );
 }
+
+/* A graphics card: the board, its two fans and the bracket. */
+export function GpuIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg {...base(size)} className={className}>
+      <path d="M1.5 3.5v10" {...stroke} />
+      <rect x="1.5" y="4" width="13" height="7.5" rx="1.2" {...stroke} />
+      <circle cx="5.5" cy="7.75" r="1.9" {...stroke} />
+      <circle cx="10.5" cy="7.75" r="1.9" {...stroke} />
+      <path d="M4 11.5v2h5v-2" {...stroke} />
+    </svg>
+  );
+}
+
+/* GNOME utilities-terminal-symbolic, reduced to a prompt in a window. */
+export function TerminalIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg {...base(size)} className={className}>
+      <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" {...stroke} />
+      <path d="m4.5 6.5 2 1.75-2 1.75M8.5 10.5h3" {...stroke} />
+    </svg>
+  );
+}
