@@ -25,7 +25,7 @@ const FACTS: { label: string; value: string; page?: SetupPageId }[] = [
   { label: "Languages", value: "Rust, TypeScript, Python" },
   { label: "Work", value: "Software development" },
   { label: "Hardware", value: "Two training rigs", page: "hardware" },
-  { label: "Desktop", value: "Linux, CachyOS with niri", page: "software" },
+  { label: "Setup", value: "Linux, CachyOS with niri", page: "software" },
 ];
 
 export function Home() {
