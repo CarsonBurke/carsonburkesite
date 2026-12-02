@@ -3,8 +3,10 @@
 My personal site, at [carsonburke.com](https://carsonburke.com/).
 
 It is built with Vite, React and Tailwind, and it uses the GNOME design language. The
-colours, radii, metrics and type scale are transcribed from libadwaita's own stylesheet
-rather than approximated, so each value can be checked against its source.
+radii, metrics, type scale and the Adwaita palette are transcribed from libadwaita's own
+stylesheet rather than approximated, so each value can be checked against its source. The
+default palette is [Catppuccin](https://catppuccin.com/palette), Latte in the light style
+and Mocha in the dark, matching my desktop.
 
 | What | Source |
 |---|---|
@@ -15,9 +17,11 @@ rather than approximated, so each value can be checked against its source.
 | Layout and behaviour | [GNOME HIG](https://developer.gnome.org/hig/) |
 
 The theme follows the system preference by default. The palette button in the header opens a
-small version of GNOME Settings, Appearance, offering light, dark or system, plus the nine
-system accent colours. An explicit choice is saved in `localStorage`, and `system` keeps
-tracking the operating system.
+small version of GNOME Settings, Appearance: light, dark or system; Catppuccin or GNOME's
+Adwaita palette; and that palette's accents, fourteen for Catppuccin and GNOME's nine. Where
+a Latte accent is too light for text or a button label, the site uses the same hue at a lower
+OKLab lightness, chosen to reach 4.5:1 for text and 3:1 for buttons. An explicit choice is
+saved in `localStorage`, and `system` keeps tracking the operating system.
 
 ## Development
 

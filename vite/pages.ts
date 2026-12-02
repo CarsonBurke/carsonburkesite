@@ -54,10 +54,11 @@ function headTags(page: PageMeta, base: string): string {
     tag("name", "description", page.description),
     `    <link rel="canonical" href="${escape(url)}" />`,
     tag("name", "author", SITE.name),
-    // Matches the window background so mobile browser chrome stays neutral;
-    // Discord paints its embed stripe with whichever one it reads.
-    `    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafb" />`,
-    `    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#222226" />`,
+    // Matches the default palette's window background (Catppuccin Latte mantle
+    // and Mocha base) so mobile browser chrome stays neutral; Discord paints its
+    // embed stripe with whichever one it reads.
+    `    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e6e9ef" />`,
+    `    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e1e2e" />`,
     tag("property", "og:site_name", SITE.name),
     tag("property", "og:type", page.article ? "article" : "website"),
     tag("property", "og:url", url),

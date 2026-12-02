@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 /*
- * Adwaita for the web.
+ * Adwaita for the web, painted in Catppuccin by default.
  *
- * Colours, radii, metrics and type scale below are transcribed from
+ * The Adwaita palette, radii, metrics and type scale below are transcribed from
  * libadwaita's own stylesheet and documentation rather than eyeballed:
  *   colours  https://gnome.pages.gitlab.gnome.org/libadwaita/doc/main/css-variables.html
  *   type     src/stylesheet/widgets/_labels.scss  (181/136/136/118/100/82%)
@@ -74,7 +74,180 @@
   font-display: swap;
 }
 
+/*
+ * Two palettes share one set of semantic tokens. Catppuccin is the default and
+ * lives on :root, so a page whose script never ran still gets it: Latte in the
+ * light style, Mocha in the dark one, with the lavender accent my desktop uses.
+ *   palette  https://catppuccin.com/palette
+ * The Adwaita palette is scoped under [data-palette="adwaita"], transcribed
+ * from libadwaita as before. Token names follow libadwaita in both, so every
+ * component reads the same variables whichever palette is active.
+ */
 :root {
+  color-scheme: light;
+
+  /* Catppuccin Latte. */
+  --ctp-rosewater: #dc8a78;
+  --ctp-flamingo: #dd7878;
+  --ctp-pink: #ea76cb;
+  --ctp-mauve: #8839ef;
+  --ctp-red: #d20f39;
+  --ctp-maroon: #e64553;
+  --ctp-peach: #fe640b;
+  --ctp-yellow: #df8e1d;
+  --ctp-green: #40a02b;
+  --ctp-teal: #179299;
+  --ctp-sky: #04a5e5;
+  --ctp-sapphire: #209fb5;
+  --ctp-blue: #1e66f5;
+  --ctp-lavender: #7287fd;
+  --ctp-text: #4c4f69;
+  --ctp-surface0: #ccd0da;
+  --ctp-base: #eff1f5;
+  --ctp-mantle: #e6e9ef;
+  --ctp-crust: #dce0e8;
+
+  /*
+   * Cards sit a step lighter than the window, as Adwaita's do, so the window is
+   * mantle and the raised surfaces are base.
+   */
+  --window-bg-color: var(--ctp-mantle);
+  --window-fg-color: var(--ctp-text);
+  --view-bg-color: var(--ctp-base);
+  --headerbar-bg-color: var(--ctp-base);
+  --headerbar-shade-color: rgb(76 79 105 / 14%);
+  --sidebar-bg-color: var(--ctp-crust);
+  --card-bg-color: var(--ctp-base);
+  --card-shade-color: rgb(76 79 105 / 10%);
+  --dialog-bg-color: var(--ctp-base);
+  --popover-bg-color: var(--ctp-base);
+  --shade-color: rgb(76 79 105 / 9%);
+  --thumbnail-bg-color: var(--ctp-base);
+  --active-toggle-bg-color: var(--ctp-base);
+  --active-toggle-fg-color: var(--ctp-text);
+
+  /*
+   * Latte's accents are pastel enough that several fail as text on mantle. The
+   * accent swatch keeps Latte's colour; text and filled buttons use the same hue
+   * and chroma, lowered in OKLab lightness until text reaches 4.5:1 on mantle
+   * and base-coloured button labels reach 3:1, the bar Adwaita's own blue sets.
+   */
+  --accent-bg-color: #6c81f6;
+  --accent-fg-color: var(--ctp-base);
+  --accent-color: #4d5dce;
+
+  --success-color: #0c7900;
+  --warning-color: #a05400;
+  --error-color: #d00a38;
+
+  /* Two series in the comparison charts, validated for colour-vision deficiency. */
+  --series-1: #1e66f5;
+  --series-2: #fe640b;
+
+  --border-opacity: 15%;
+  --border-color: color-mix(in srgb, currentColor var(--border-opacity), transparent);
+  /* Latte's text is lighter than Adwaita's, so dimming stops at 85% to keep 4.5:1 on mantle. */
+  --dim-opacity: 85%;
+  /* widgets/_misc.scss: the card shadow is three stacked layers, not one blur. */
+  --card-shadow:
+    0 0 0 1px rgb(76 79 105 / 5%), 0 1px 3px 1px rgb(76 79 105 / 9%),
+    0 2px 6px 2px rgb(76 79 105 / 4%);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Catppuccin Mocha. */
+  --ctp-rosewater: #f5e0dc;
+  --ctp-flamingo: #f2cdcd;
+  --ctp-pink: #f5c2e7;
+  --ctp-mauve: #cba6f7;
+  --ctp-red: #f38ba8;
+  --ctp-maroon: #eba0ac;
+  --ctp-peach: #fab387;
+  --ctp-yellow: #f9e2af;
+  --ctp-green: #a6e3a1;
+  --ctp-teal: #94e2d5;
+  --ctp-sky: #89dceb;
+  --ctp-sapphire: #74c7ec;
+  --ctp-blue: #89b4fa;
+  --ctp-lavender: #b4befe;
+  --ctp-text: #cdd6f4;
+  --ctp-surface0: #313244;
+  --ctp-base: #1e1e2e;
+  --ctp-mantle: #181825;
+  --ctp-crust: #11111b;
+
+  --window-bg-color: var(--ctp-base);
+  --window-fg-color: var(--ctp-text);
+  --view-bg-color: var(--ctp-mantle);
+  --headerbar-bg-color: var(--ctp-mantle);
+  --headerbar-shade-color: rgb(17 17 27 / 70%);
+  --sidebar-bg-color: var(--ctp-mantle);
+  --card-bg-color: rgb(49 50 68 / 60%);
+  --card-shade-color: rgb(17 17 27 / 55%);
+  --dialog-bg-color: var(--ctp-surface0);
+  --popover-bg-color: var(--ctp-surface0);
+  --shade-color: rgb(17 17 27 / 36%);
+  --thumbnail-bg-color: var(--ctp-surface0);
+  --active-toggle-bg-color: #45475a;
+  --active-toggle-fg-color: var(--ctp-text);
+
+  /* Every Mocha accent clears 6:1 as text on a card and 8:1 under crust. */
+  --accent-bg-color: var(--ctp-lavender);
+  --accent-fg-color: var(--ctp-crust);
+  --accent-color: var(--accent-bg-color);
+
+  --success-color: var(--ctp-green);
+  --warning-color: var(--ctp-yellow);
+  --error-color: var(--ctp-red);
+
+  /* Mocha's blue and peach sit above the dark lightness band; these keep the hues. */
+  --series-1: #6898e7;
+  --series-2: #d48653;
+
+  --card-shadow: 0 0 0 1px rgb(17 17 27 / 30%), 0 1px 3px 1px rgb(17 17 27 / 35%);
+  --dim-opacity: 65%;
+}
+
+/*
+ * Catppuccin accents. The :not() keeps these off the Adwaita palette, which
+ * reuses some of the same names for different colours.
+ */
+:root:not([data-palette="adwaita"]) {
+  &[data-accent="rosewater"] { --accent-bg-color: #c57563; --accent-color: #9f5343; }
+  &[data-accent="flamingo"] { --accent-bg-color: #d16d6e; --accent-color: #aa4b4d; }
+  &[data-accent="pink"] { --accent-bg-color: #d260b4; --accent-color: #ab3c90; }
+  &[data-accent="mauve"] { --accent-bg-color: var(--ctp-mauve); --accent-color: #8737ed; }
+  &[data-accent="red"] { --accent-bg-color: var(--ctp-red); --accent-color: #d00a38; }
+  &[data-accent="maroon"] { --accent-bg-color: var(--ctp-maroon); --accent-color: #c9253c; }
+  &[data-accent="peach"] { --accent-bg-color: #f15800; --accent-color: #c62c00; }
+  &[data-accent="yellow"] { --accent-bg-color: #c87800; --accent-color: #a05400; }
+  &[data-accent="green"] { --accent-bg-color: #3e9e29; --accent-color: #0c7900; }
+  &[data-accent="teal"] { --accent-bg-color: var(--ctp-teal); --accent-color: #00747b; }
+  &[data-accent="sky"] { --accent-bg-color: #0094d3; --accent-color: #006daa; }
+  &[data-accent="sapphire"] { --accent-bg-color: #1197ac; --accent-color: #007388; }
+  &[data-accent="blue"] { --accent-bg-color: var(--ctp-blue); --accent-color: #145ce8; }
+
+  /* Mocha uses each accent as it is, for the swatch, the text and the button alike. */
+  &[data-theme="dark"][data-accent="rosewater"] { --accent-bg-color: var(--ctp-rosewater); --accent-color: var(--ctp-rosewater); }
+  &[data-theme="dark"][data-accent="flamingo"] { --accent-bg-color: var(--ctp-flamingo); --accent-color: var(--ctp-flamingo); }
+  &[data-theme="dark"][data-accent="pink"] { --accent-bg-color: var(--ctp-pink); --accent-color: var(--ctp-pink); }
+  &[data-theme="dark"][data-accent="mauve"] { --accent-bg-color: var(--ctp-mauve); --accent-color: var(--ctp-mauve); }
+  &[data-theme="dark"][data-accent="red"] { --accent-bg-color: var(--ctp-red); --accent-color: var(--ctp-red); }
+  &[data-theme="dark"][data-accent="maroon"] { --accent-bg-color: var(--ctp-maroon); --accent-color: var(--ctp-maroon); }
+  &[data-theme="dark"][data-accent="peach"] { --accent-bg-color: var(--ctp-peach); --accent-color: var(--ctp-peach); }
+  &[data-theme="dark"][data-accent="yellow"] { --accent-bg-color: var(--ctp-yellow); --accent-color: var(--ctp-yellow); }
+  &[data-theme="dark"][data-accent="green"] { --accent-bg-color: var(--ctp-green); --accent-color: var(--ctp-green); }
+  &[data-theme="dark"][data-accent="teal"] { --accent-bg-color: var(--ctp-teal); --accent-color: var(--ctp-teal); }
+  &[data-theme="dark"][data-accent="sky"] { --accent-bg-color: var(--ctp-sky); --accent-color: var(--ctp-sky); }
+  &[data-theme="dark"][data-accent="sapphire"] { --accent-bg-color: var(--ctp-sapphire); --accent-color: var(--ctp-sapphire); }
+  &[data-theme="dark"][data-accent="blue"] { --accent-bg-color: var(--ctp-blue); --accent-color: var(--ctp-blue); }
+  &[data-theme="dark"][data-accent="lavender"] { --accent-bg-color: var(--ctp-lavender); --accent-color: var(--ctp-lavender); }
+}
+
+/* libadwaita, transcribed as described at the top of this file. */
+[data-palette="adwaita"] {
   color-scheme: light;
 
   --accent-bg-color: #3584e4;
@@ -100,12 +273,14 @@
   --warning-color: #905400;
   --error-color: #c30000;
 
+  --series-1: #257de0;
+  --series-2: #f47230;
+
   /*
    * libadwaita dims to 55%, but its foreground is pure black; ours is already
    * rgb(0 0 6 / 80%), so 55% composites to 3.2:1 and fails WCAG AA. 70% puts
    * caption text back above 4.5:1 on both the window and card backgrounds.
    */
-  --border-opacity: 15%;
   --dim-opacity: 70%;
   /* widgets/_misc.scss: the card shadow is three stacked layers, not one blur. */
   --card-shadow:
@@ -113,7 +288,7 @@
     0 2px 6px 2px rgb(0 0 6 / 3%);
 }
 
-[data-theme="dark"] {
+[data-palette="adwaita"][data-theme="dark"] {
   color-scheme: dark;
 
   --accent-bg-color: #3584e4;
@@ -138,71 +313,77 @@
   --warning-color: #ffc252;
   --error-color: #ff938c;
 
+  --series-1: #338ced;
+  --series-2: #e76624;
+
   --card-shadow: 0 0 0 1px rgb(0 0 6 / 10%), 0 1px 3px 1px rgb(0 0 6 / 20%);
   --dim-opacity: 55%;
 }
 
 /* GNOME's selectable accents, standalone values per theme. */
-[data-accent="teal"] {
+[data-palette="adwaita"][data-accent="teal"] {
   --accent-bg-color: #2190a4;
   --accent-color: #007184;
 }
-[data-theme="dark"][data-accent="teal"] {
+[data-palette="adwaita"][data-theme="dark"][data-accent="teal"] {
   --accent-color: #7bdff4;
 }
-[data-accent="green"] {
+[data-palette="adwaita"][data-accent="green"] {
   --accent-bg-color: #3a944a;
   --accent-color: #15772e;
 }
-[data-theme="dark"][data-accent="green"] {
+[data-palette="adwaita"][data-theme="dark"][data-accent="green"] {
   --accent-color: #8de698;
 }
-[data-accent="yellow"] {
+[data-palette="adwaita"][data-accent="yellow"] {
   --accent-bg-color: #c88800;
   --accent-color: #905300;
   --accent-fg-color: rgb(0 0 0 / 80%);
 }
-[data-theme="dark"][data-accent="yellow"] {
+[data-palette="adwaita"][data-theme="dark"][data-accent="yellow"] {
   --accent-color: #ffc057;
 }
-[data-accent="orange"] {
+[data-palette="adwaita"][data-accent="orange"] {
   --accent-bg-color: #ed5b00;
   --accent-color: #b62200;
 }
-[data-theme="dark"][data-accent="orange"] {
+[data-palette="adwaita"][data-theme="dark"][data-accent="orange"] {
   --accent-color: #ff9c5b;
 }
-[data-accent="red"] {
+[data-palette="adwaita"][data-accent="red"] {
   --accent-bg-color: #e62d42;
   --accent-color: #c00023;
 }
-[data-theme="dark"][data-accent="red"] {
+[data-palette="adwaita"][data-theme="dark"][data-accent="red"] {
   --accent-color: #ff888c;
 }
-[data-accent="pink"] {
+[data-palette="adwaita"][data-accent="pink"] {
   --accent-bg-color: #d56199;
   --accent-color: #a2326c;
 }
-[data-theme="dark"][data-accent="pink"] {
+[data-palette="adwaita"][data-theme="dark"][data-accent="pink"] {
   --accent-color: #ffa0d8;
 }
-[data-accent="purple"] {
+[data-palette="adwaita"][data-accent="purple"] {
   --accent-bg-color: #9141ac;
   --accent-color: #8939a4;
 }
-[data-theme="dark"][data-accent="purple"] {
+[data-palette="adwaita"][data-theme="dark"][data-accent="purple"] {
   --accent-color: #fba7ff;
 }
-[data-accent="slate"] {
+[data-palette="adwaita"][data-accent="slate"] {
   --accent-bg-color: #6f8396;
   --accent-color: #526678;
 }
-[data-theme="dark"][data-accent="slate"] {
+[data-palette="adwaita"][data-theme="dark"][data-accent="slate"] {
   --accent-color: #bbd1e5;
 }
 
 @media (prefers-contrast: more) {
-  :root {
+  :root,
+  [data-theme="dark"],
+  [data-palette="adwaita"],
+  [data-palette="adwaita"][data-theme="dark"] {
     --border-opacity: 50%;
     --dim-opacity: 90%;
   }
@@ -221,6 +402,21 @@
 
 .animate-toast-in {
   animation: toast-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-popover-in {
+  animation: popover-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
@@ -449,7 +645,8 @@
   .adw-toggle:active {
     background-color: color-mix(in srgb, currentColor 16%, transparent);
   }
-  .adw-toggle[aria-checked="true"] {
+  .adw-toggle[aria-checked="true"],
+  .adw-toggle[aria-current="page"] {
     background-color: var(--active-toggle-bg-color);
     color: var(--active-toggle-fg-color);
     box-shadow:
