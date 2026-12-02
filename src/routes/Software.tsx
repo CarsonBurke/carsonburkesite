@@ -96,25 +96,7 @@ function ToolCard({ tool }: { tool: Tool }) {
           </div>
           <p className="mt-2 max-w-[52rem] leading-[1.6]">{tool.summary}</p>
 
-          <ul className={media ? "mt-4 space-y-2" : "mt-4 grid gap-x-8 gap-y-2 lg:grid-cols-2"}>
-            {tool.points.map((point) => (
-              <li key={point} className="flex gap-3 leading-[1.55]">
-                <span aria-hidden style={{ color: "var(--accent-color)" }}>
-                  &bull;
-                </span>
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
-
-          {tool.stat && (
-            <p className="mt-4 leading-[1.5]">
-              <span className="numeric text-[1.12rem] font-bold">{tool.stat.value}</span>{" "}
-              <span className="dimmed">{tool.stat.note}</span>
-            </p>
-          )}
-
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             {tool.links.map(({ label, href }) => (
               <a key={href} className="adw-button no-underline" href={href} {...NEW_TAB}>
                 {label}
@@ -125,15 +107,12 @@ function ToolCard({ tool }: { tool: Tool }) {
         </div>
 
         {media && (
-          <figure className="m-0">
-            <ThemedImage
-              image={media}
-              alt={media.alt}
-              className="h-auto w-full rounded-[9px]"
-              style={{ boxShadow: "0 0 0 1px var(--card-shade-color)" }}
-            />
-            <figcaption className="caption dimmed mt-2">{media.caption}</figcaption>
-          </figure>
+          <ThemedImage
+            image={media}
+            alt={media.alt}
+            className="h-auto w-full rounded-[9px]"
+            style={{ boxShadow: "0 0 0 1px var(--card-shade-color)" }}
+          />
         )}
       </div>
     </article>

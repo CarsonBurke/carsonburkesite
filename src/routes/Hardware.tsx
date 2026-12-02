@@ -63,7 +63,6 @@ function RigCard({ rig }: { rig: Rig }) {
           {gpu.name}
         </h2>
         <p className="caption dimmed mt-1">{gpu.architecture}</p>
-        <p className="mt-3 leading-[1.6]">{rig.role}</p>
 
         <div className="mt-4 flex flex-wrap gap-2">
           <span className="pill-tag">{gpu.memory}</span>

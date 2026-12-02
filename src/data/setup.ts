@@ -12,7 +12,6 @@ export type Spec = { label: string; value: string };
 export type Rig = {
   id: string;
   name: string;
-  role: string;
   gpu: {
     name: string;
     board: string;
@@ -39,7 +38,6 @@ export const RIGS: Rig[] = [
   {
     id: "rtx-5090",
     name: "RTX 5090 rig",
-    role: "The CUDA machine.",
     gpu: {
       name: "GeForce RTX 5090",
       board: "Gigabyte",
@@ -54,9 +52,9 @@ export const RIGS: Rig[] = [
     ram: 64,
     storage: 4.5,
     specs: [
-      { label: "Processor", value: "AMD Ryzen 9 9900X, 12 cores and 24 threads (Zen 5)" },
+      { label: "Processor", value: "AMD Ryzen 9 9900X, 12C/24T" },
       { label: "Memory", value: "64 GB DDR5" },
-      { label: "Storage", value: "Crucial T705 4 TB (PCIe 5.0) and a Kingston 512 GB NVMe" },
+      { label: "Storage", value: "Crucial T705 4 TB, Kingston 512 GB" },
       { label: "Motherboard", value: "MSI MAG B850 Tomahawk Max WiFi" },
       { label: "GPU link", value: "PCIe 5.0 x16" },
     ],
@@ -69,7 +67,6 @@ export const RIGS: Rig[] = [
   {
     id: "r9700",
     name: "R9700 workstation",
-    role: "My desktop, and the ROCm machine.",
     gpu: {
       name: "Radeon AI PRO R9700",
       board: "ASUS",
@@ -84,12 +81,12 @@ export const RIGS: Rig[] = [
     ram: 64,
     storage: 4,
     specs: [
-      { label: "Processor", value: "AMD Ryzen 9 9950X, 16 cores and 32 threads (Zen 5)" },
+      { label: "Processor", value: "AMD Ryzen 9 9950X, 16C/32T" },
       { label: "Memory", value: "64 GB DDR5" },
       { label: "Storage", value: "WD_BLACK SN850X 4 TB" },
       { label: "Motherboard", value: "ASRock X870 Taichi Creator" },
       { label: "GPU link", value: "PCIe 5.0 x16" },
-      { label: "Displays", value: "Two 4K monitors, a 27 inch HKC and a 32 inch Samsung" },
+      { label: "Displays", value: "HKC 27\" 4K, Samsung 32\" 4K" },
     ],
     stack: [
       { label: "OS", value: "CachyOS, linux-cachyos 7.3, niri" },
@@ -122,17 +119,17 @@ export const COMPARISON: {
 
 /** `tool` links a row to that tool's entry further down the page. */
 export const DESKTOP: (Spec & { tool?: string })[] = [
-  { label: "OS", value: "CachyOS, which is Arch based" },
-  { label: "Compositor", value: "niri, a scrolling tiling Wayland compositor" },
+  { label: "OS", value: "CachyOS" },
+  { label: "Compositor", value: "niri" },
   { label: "Bar", value: "cosmicbar", tool: "cosmicbar" },
-  { label: "Terminal and shell", value: "kitty with fish" },
+  { label: "Terminal and shell", value: "kitty, fish" },
   { label: "Agents", value: "cagents", tool: "cagents" },
-  { label: "Editors", value: "ceditor, and Neovim with LazyVim", tool: "ceditor" },
+  { label: "Editors", value: "ceditor, Neovim (LazyVim)", tool: "ceditor" },
   { label: "Launcher", value: "walker" },
   { label: "Notifications", value: "mako" },
   { label: "Lock screen", value: "swaylock-effects" },
   { label: "Browser", value: "Helium" },
-  { label: "Theme", value: "Catppuccin Mocha with the lavender accent, also this site's default dark theme" },
+  { label: "Theme", value: "Catppuccin Mocha, lavender" },
 ];
 
 export type Tool = {
@@ -140,10 +137,8 @@ export type Tool = {
   name: string;
   languages: Language[];
   summary: string;
-  points: string[];
-  stat?: { value: string; note: string };
   links: { label: string; href: string }[];
-  media?: Media & { alt: string; caption: string };
+  media?: Media & { alt: string };
 };
 
 export const TOOLS: Tool[] = [
@@ -151,13 +146,7 @@ export const TOOLS: Tool[] = [
     id: "cagents",
     name: "cagents",
     languages: ["rust"],
-    summary: "A workspace for agents: Claude Code, Codex and others in one native app, across repositories and Git worktrees.",
-    points: [
-      "Several accounts per provider. See how much of every allowance is left, and let Automatic move to another plan when one runs out.",
-      "A per-user daemon owns your terminals and conversations, so agents keep working when the window closes.",
-      "Worktrees from a branch name or Linear issue. Diffs, commits and pull request review in place.",
-      "Remote workspaces over SSH, and an Android app.",
-    ],
+    summary: "A workspace for agents",
     links: [
       { label: "Website", href: "https://cagents.carsonburke.com/" },
       { label: "Code", href: "https://github.com/CarsonBurke/cagents" },
@@ -165,19 +154,13 @@ export const TOOLS: Tool[] = [
     media: {
       ...media("cagents-workspace.webp"),
       alt: "The cagents window: a sidebar of projects and agent threads, and two agent conversations side by side",
-      caption: "Two agents working in parallel threads. Demo data from the project's website.",
     },
   },
   {
     id: "ceditor",
     name: "ceditor",
     languages: ["rust"],
-    summary: "Native file editing and Git diff review, for the code your agents are changing.",
-    points: [
-      "Never silently overwrites changes made on disk. A conflict stops autosave until you resolve it.",
-      "Uses the language servers already on your PATH.",
-      "Runs inside cagents, or on its own.",
-    ],
+    summary: "Native file editing and Git diff review",
     links: [
       { label: "Website", href: "https://cagents.carsonburke.com/ceditor/" },
       { label: "Code", href: "https://github.com/CarsonBurke/cagents/tree/main/crates/ceditor" },
@@ -185,78 +168,49 @@ export const TOOLS: Tool[] = [
     media: {
       ...media("ceditor-editor.webp"),
       alt: "An agent's reply on the left and ceditor on the right, showing a Rust file with a highlighted line",
-      caption: "ceditor open beside the agent that pointed at the file.",
     },
   },
   {
     id: "cosmicbar",
     name: "cosmicbar",
     languages: ["rust"],
-    summary: "A Wayland status bar on libcosmic: push-driven modules and popups you can click.",
-    points: [
-      "niri IPC, D-Bus and PulseAudio deliver events, so no module polls. Only CPU, memory and GPU are sampled, every two seconds, in-process.",
-      "Popups with working controls: join a network, switch the audio sink, kill a process, cancel a queued job.",
-      "One typed config.toml, checked on load.",
-    ],
-    stat: {
-      value: "About 0.3% of one core",
-      note: "and under 40 MB resident. The waybar setup it replaced used 2.4% on the same machine.",
-    },
+    summary: "A Wayland status bar on libcosmic: push-driven modules and popups you can click",
     links: [{ label: "Code", href: "https://github.com/CarsonBurke/cosmicbar" }],
     media: {
       ...media("cosmicbar-control-center.webp"),
       alt: "cosmicbar's control centre: Wi-Fi and Bluetooth toggles, volume and brightness sliders, and a list of audio outputs and inputs",
-      caption: "The control centre, with the sound panel open.",
     },
   },
   {
     id: "mlq",
     name: "mlq",
     languages: ["rust"],
-    summary: "A shared queue for expensive local work: training, evaluation, preprocessing and benchmarks.",
-    points: [
-      "Jobs run alone by default and survive daemon restarts.",
-      "Per-job parallelism caps and dependencies on another job's success.",
-    ],
+    summary: "ML job queue coordinating system",
     links: [{ label: "Code", href: "https://github.com/CarsonBurke/mlqueue" }],
   },
   {
     id: "tensorwatch",
     name: "TensorWatch",
     languages: ["python", "javascript"],
-    summary: "A board for your TensorBoards: register each project's log directory once, then pick a board from the sidebar.",
-    points: [
-      "Manages the TensorBoard processes, and runs only while one of its windows is open.",
-      "Started by a systemd user socket, and exits two minutes after the last window closes.",
-    ],
+    summary: "A board for your TensorBoards",
     links: [{ label: "Code", href: "https://github.com/CarsonBurke/tensorwatch" }],
     media: {
       ...media("tensorwatch-dashboard.webp"),
       alt: "TensorWatch: a sidebar of boards with their run policies, and an embedded TensorBoard showing three PPO seeds",
-      caption: "A board running, with three others asleep until opened.",
     },
   },
   {
     id: "niri-harness",
     name: "niri-harness",
     languages: ["python", "c"],
-    summary: "Script native Linux GUI apps by label inside an isolated, headless nested niri session.",
-    points: [
-      "Controls come from the accessibility tree, with OCR as the fallback.",
-      "Every action reports how much of the frame changed.",
-      "Your windows, focus, pointer, clipboard and D-Bus session are never touched.",
-    ],
+    summary: "Script native Linux GUI apps by label inside an isolated, headless nested niri session",
     links: [{ label: "Code", href: "https://github.com/CarsonBurke/niri-harness" }],
   },
   {
     id: "tts",
     name: "tts",
     languages: ["python"],
-    summary: "Cross-platform speech CLI for agent status updates.",
-    points: [
-      "Kokoro runs in a warm local daemon and unloads after 30 idle minutes.",
-      "Registers as an MPRIS media player, so media keys pause and resume speech.",
-    ],
+    summary: "Cross-platform speech CLI for agent status updates",
     links: [{ label: "Code", href: "https://github.com/CarsonBurke/tts" }],
   },
 ];
