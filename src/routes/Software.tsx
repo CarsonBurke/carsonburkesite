@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { ExternalIcon } from "../components/Icon.tsx";
+import { LanguageList } from "../components/LanguageList.tsx";
 import { Section } from "../components/Section.tsx";
 import { SetupHeader } from "../components/SetupHeader.tsx";
 import { ThemedImage } from "../components/ThemedImage.tsx";
@@ -9,10 +10,7 @@ import { NEW_TAB } from "../lib/links.ts";
 export function Software() {
   return (
     <>
-      <SetupHeader
-        page="software"
-        lead="I run CachyOS with the niri compositor, themed in Catppuccin Mocha. Most of it is off the shelf, but I wrote the tools that run my agents and training jobs."
-      />
+      <SetupHeader page="software" />
       <Desktop />
       <Tools />
     </>
@@ -92,9 +90,9 @@ function ToolCard({ tool }: { tool: Tool }) {
         }
       >
         <div>
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <h3 className="title-4">{tool.name}</h3>
-            <span className="caption dimmed">{tool.kicker}</span>
+            <LanguageList languages={tool.languages} />
           </div>
           <p className="mt-2 max-w-[52rem] leading-[1.6]">{tool.summary}</p>
 

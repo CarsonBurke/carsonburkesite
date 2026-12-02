@@ -8,7 +8,7 @@ export const SETUP_PAGES = {
     title: "Hardware",
     summary: "Two training rigs: an RTX 5090 box and a Radeon AI PRO R9700 workstation.",
     description:
-      "The two machines I train on, an RTX 5090 box and a Radeon AI PRO R9700 workstation, with their specs and how they share the work.",
+      "The two machines I train on, an RTX 5090 box and a Radeon AI PRO R9700 workstation, and their specs.",
   },
   software: {
     path: "/setup/software",

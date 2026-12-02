@@ -1,3 +1,4 @@
+import type { Language } from "../components/LanguageList.tsx";
 import { media, type Media } from "../lib/media.ts";
 
 /*
@@ -137,7 +138,7 @@ export const DESKTOP: (Spec & { tool?: string })[] = [
 export type Tool = {
   id: string;
   name: string;
-  kicker: string;
+  languages: Language[];
   summary: string;
   points: string[];
   stat?: { value: string; note: string };
@@ -149,14 +150,13 @@ export const TOOLS: Tool[] = [
   {
     id: "cagents",
     name: "cagents",
-    kicker: "Rust, libcosmic, iced",
-    summary:
-      "A native workspace for running coding agents side by side: Claude Code, Codex and others, each in its own git worktree, kept alive by a daemon when the window closes.",
+    languages: ["rust"],
+    summary: "A workspace for agents: Claude Code, Codex and others in one native app, across repositories and Git worktrees.",
     points: [
-      "A per-user daemon owns the terminals and agent chats, so closing or restarting the UI loses nothing.",
-      "Several Claude Code and Codex accounts, each showing its remaining allowance. When one runs out, work moves to another automatically.",
-      "Worktrees from a branch name or a Linear issue, with diffs, commits and pull request review in the app.",
-      "It connects to another machine's daemon over SSH, which is how sessions on the 5090 rig show up on the workstation. There is an Android client too.",
+      "Several accounts per provider. See how much of every allowance is left, and let Automatic move to another plan when one runs out.",
+      "A per-user daemon owns your terminals and conversations, so agents keep working when the window closes.",
+      "Worktrees from a branch name or Linear issue. Diffs, commits and pull request review in place.",
+      "Remote workspaces over SSH, and an Android app.",
     ],
     links: [
       { label: "Website", href: "https://cagents.carsonburke.com/" },
@@ -171,12 +171,12 @@ export const TOOLS: Tool[] = [
   {
     id: "ceditor",
     name: "ceditor",
-    kicker: "Rust, the cagents UI kit",
-    summary:
-      "A native file editor and git diff viewer built on the cagents UI kit. It opens beside an agent's conversation, or runs on its own.",
+    languages: ["rust"],
+    summary: "Native file editing and Git diff review, for the code your agents are changing.",
     points: [
-      "Syntax highlighting, autosave, find and a quick-open palette.",
-      "Completions from language servers through async-lsp.",
+      "Never silently overwrites changes made on disk. A conflict stops autosave until you resolve it.",
+      "Uses the language servers already on your PATH.",
+      "Runs inside cagents, or on its own.",
     ],
     links: [
       { label: "Website", href: "https://cagents.carsonburke.com/ceditor/" },
@@ -191,17 +191,16 @@ export const TOOLS: Tool[] = [
   {
     id: "cosmicbar",
     name: "cosmicbar",
-    kicker: "Rust, libcosmic, Wayland",
-    summary:
-      "The status bar along the top of my screen. Its modules react to events instead of polling, and every cell opens a popup with working controls.",
+    languages: ["rust"],
+    summary: "A Wayland status bar on libcosmic: push-driven modules and popups you can click.",
     points: [
-      "Listens to niri IPC, D-Bus (NetworkManager, BlueZ, UPower, MPRIS, mako, the tray) and PulseAudio. Only CPU, memory and GPU are sampled, every two seconds, in process.",
-      "Popups do the job rather than launch an app for it: join a network, switch the audio output, kill a process, cancel a queued mlq job.",
-      "One typed config.toml, checked on load. Saving it re-lays out the running bar.",
+      "niri IPC, D-Bus and PulseAudio deliver events, so no module polls. Only CPU, memory and GPU are sampled, every two seconds, in-process.",
+      "Popups with working controls: join a network, switch the audio sink, kill a process, cancel a queued job.",
+      "One typed config.toml, checked on load.",
     ],
     stat: {
-      value: "~0.3% of a core",
-      note: "and under 40 MB resident, against 2.4% of a core for the waybar setup it replaced on the same machine",
+      value: "About 0.3% of one core",
+      note: "and under 40 MB resident. The waybar setup it replaced used 2.4% on the same machine.",
     },
     links: [{ label: "Code", href: "https://github.com/CarsonBurke/cosmicbar" }],
     media: {
@@ -213,27 +212,22 @@ export const TOOLS: Tool[] = [
   {
     id: "mlq",
     name: "mlq",
-    kicker: "Rust, Tokio, SQLite",
-    summary:
-      "A machine-wide queue for training, evaluation and benchmarks. Jobs I start and jobs agents start take turns on the GPU instead of fighting over it.",
+    languages: ["rust"],
+    summary: "A shared queue for expensive local work: training, evaluation, preprocessing and benchmarks.",
     points: [
-      "State lives in SQLite in WAL mode, so queued and running jobs survive a daemon restart.",
-      "Concurrency caps, priorities, dependencies on another job's success, retries and time limits.",
-      "Each job runs in its own process group. A job that opts in can be asked to checkpoint and step aside, and it rejoins the queue without spending a retry.",
-      "New daemon releases are staged and swapped in only once the queue is idle.",
+      "Jobs run alone by default and survive daemon restarts.",
+      "Per-job parallelism caps and dependencies on another job's success.",
     ],
     links: [{ label: "Code", href: "https://github.com/CarsonBurke/mlqueue" }],
   },
   {
     id: "tensorwatch",
     name: "TensorWatch",
-    kicker: "Python standard library, vanilla JS",
-    summary: "One window for every project's TensorBoard, on the workstation and the 5090 rig.",
+    languages: ["python", "javascript"],
+    summary: "A board for your TensorBoards: register each project's log directory once, then pick a board from the sidebar.",
     points: [
-      "A registry of log directories, each served by its own supervised TensorBoard that runs always, on demand, or by hand.",
-      "Socket-activated by systemd, and gone two minutes after the last window closes.",
-      "Each board gets an address of its own, such as cleanrl.localhost:6005.",
-      "Shows the running mlq jobs, and the 5090 rig's boards and queue over SSH.",
+      "Manages the TensorBoard processes, and runs only while one of its windows is open.",
+      "Started by a systemd user socket, and exits two minutes after the last window closes.",
     ],
     links: [{ label: "Code", href: "https://github.com/CarsonBurke/tensorwatch" }],
     media: {
@@ -245,44 +239,26 @@ export const TOOLS: Tool[] = [
   {
     id: "niri-harness",
     name: "niri-harness",
-    kicker: "Python, C",
-    summary:
-      "Lets agents drive native Linux apps by the labels on their controls, inside a nested niri session that never touches my own desktop.",
+    languages: ["python", "c"],
+    summary: "Script native Linux GUI apps by label inside an isolated, headless nested niri session.",
     points: [
-      "Targets come from the accessibility tree, with OCR as a fallback, so a script says click \"Open repository\" instead of giving coordinates.",
-      "Every action reports how much of the frame changed, so a click that did nothing is caught.",
-      "A private Xvfb, D-Bus and accessibility bus keep my focus, pointer and clipboard out of it.",
+      "Controls come from the accessibility tree, with OCR as the fallback.",
+      "Every action reports how much of the frame changed.",
+      "Your windows, focus, pointer, clipboard and D-Bus session are never touched.",
     ],
     links: [{ label: "Code", href: "https://github.com/CarsonBurke/niri-harness" }],
   },
   {
     id: "tts",
     name: "tts",
-    kicker: "Python",
-    summary: "A speech CLI that agents use to tell me, out loud, how their work is going.",
+    languages: ["python"],
+    summary: "Cross-platform speech CLI for agent status updates.",
     points: [
-      "Kokoro runs in a warm local daemon and unloads after 30 idle minutes to give the memory back.",
-      "Eight backends, from Kokoro and Qwen3-TTS to the system's own speech.",
-      "It registers as a media player, so the pause key stops it mid-word and resumes from there.",
+      "Kokoro runs in a warm local daemon and unloads after 30 idle minutes.",
+      "Registers as an MPRIS media player, so media keys pause and resume speech.",
     ],
     links: [{ label: "Code", href: "https://github.com/CarsonBurke/tts" }],
   },
 ];
 
 export const DOTFILES = "https://github.com/CarsonBurke/dotfiles";
-
-/** How the two rigs share work, each line pointing at the tool that does it. */
-export const LINKS_BETWEEN: { tool: string; text: string }[] = [
-  {
-    tool: "mlq",
-    text: "Each rig runs its own mlq daemon, which queues the jobs for that machine's GPU.",
-  },
-  {
-    tool: "tensorwatch",
-    text: "TensorWatch on the workstation lists the 5090 rig's boards and queue next to the local ones.",
-  },
-  {
-    tool: "cagents",
-    text: "cagents connects to the 5090 rig over SSH, so agents running there show up in the same window.",
-  },
-];

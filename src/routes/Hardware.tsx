@@ -1,9 +1,6 @@
-import { Link } from "react-router";
-import { ChevronRightIcon } from "../components/Icon.tsx";
 import { Section } from "../components/Section.tsx";
 import { SetupHeader } from "../components/SetupHeader.tsx";
-import { SETUP_PAGES } from "../data/setup-pages.ts";
-import { COMPARISON, LINKS_BETWEEN, RIGS, TOOLS, TOTALS, type Rig } from "../data/setup.ts";
+import { COMPARISON, RIGS, TOTALS, type Rig } from "../data/setup.ts";
 
 /** Each rig keeps one series colour everywhere it appears, chart and card alike. */
 const SERIES = ["var(--series-1)", "var(--series-2)"] as const;
@@ -14,10 +11,7 @@ const number = new Intl.NumberFormat("en");
 export function Hardware() {
   return (
     <>
-      <SetupHeader
-        page="hardware"
-        lead="I train on two machines: a box with an RTX 5090 that I use over SSH, and my desktop, which has a Radeon AI PRO R9700."
-      />
+      <SetupHeader page="hardware" />
       <Totals />
       <section
         id="rigs"
@@ -29,7 +23,6 @@ export function Hardware() {
         ))}
       </section>
       <Comparison />
-      <SharedWork />
     </>
   );
 }
@@ -174,32 +167,6 @@ function Comparison() {
             );
           })}
         </div>
-      </div>
-    </Section>
-  );
-}
-
-function SharedWork() {
-  const software = SETUP_PAGES.software.path;
-  return (
-    <Section id="together" title="Between the two">
-      <div className="boxed-list">
-        {LINKS_BETWEEN.map(({ tool, text }) => {
-          const name = TOOLS.find(({ id }) => id === tool)?.name ?? tool;
-          return (
-            <Link
-              key={tool}
-              to={{ pathname: software, hash: `#${tool}` }}
-              className="row-activatable flex items-center gap-4 px-4 py-4 no-underline"
-            >
-              <div className="min-w-0 flex-1">
-                <h3 className="heading">{name}</h3>
-                <p className="dimmed mt-1 text-[0.95rem] leading-[1.5]">{text}</p>
-              </div>
-              <ChevronRightIcon className="dimmed shrink-0" />
-            </Link>
-          );
-        })}
       </div>
     </Section>
   );
