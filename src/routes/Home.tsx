@@ -1,4 +1,4 @@
-import { useCallback, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useState, type KeyboardEvent } from "react";
 import { Link, useHref } from "react-router";
 import {
   ChevronDownIcon,
@@ -10,20 +10,22 @@ import {
   ListIcon,
   MailIcon,
 } from "../components/Icon.tsx";
+import { Section } from "../components/Section.tsx";
 import { ThemedImage } from "../components/ThemedImage.tsx";
 import { useToast } from "../components/Toast.tsx";
 import { POSTS, formatDate } from "../content/posts.ts";
 import { PROJECTS, SMALLER_THINGS, type Project } from "../data/projects.ts";
+import { SETUP_PAGES, type SetupPageId } from "../data/setup-pages.ts";
 import { NEW_TAB, REPOS } from "../lib/links.ts";
 
 const EMAIL = "carsonburke22@gmail.com";
 
-const FACTS: { label: string; value: string }[] = [
+const FACTS: { label: string; value: string; page?: SetupPageId }[] = [
   { label: "Focus", value: "Machine learning, mostly reinforcement learning" },
   { label: "Languages", value: "Rust, TypeScript, Python" },
   { label: "Work", value: "Software development" },
-  { label: "Training hardware", value: "One RTX 5090" },
-  { label: "Desktop", value: "Linux, CachyOS with niri" },
+  { label: "Hardware", value: "Two training rigs", page: "hardware" },
+  { label: "Setup", value: "Linux, CachyOS with niri", page: "software" },
 ];
 
 export function Home() {
@@ -35,28 +37,6 @@ export function Home() {
       <Smaller />
       <About />
     </>
-  );
-}
-
-function Section({
-  id,
-  title,
-  trailing,
-  children,
-}: {
-  id: string;
-  title: string;
-  trailing?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section id={id} className="mx-auto max-w-5xl scroll-mt-[4.5rem] px-4 pb-14">
-      <div className="mb-3 flex items-center justify-between gap-3 px-1">
-        <h2 className="title-3">{title}</h2>
-        {trailing}
-      </div>
-      {children}
-    </section>
   );
 }
 
@@ -223,15 +203,29 @@ function Hero() {
         </div>
 
         <div className="boxed-list self-start">
-          {FACTS.map(({ label, value }) => (
+          {FACTS.map(({ label, value, page }) => (
             <div key={label} className="px-4 py-3">
               <p className="caption dimmed">{label}</p>
-              <p className="mt-0.5 leading-[1.45]">{value}</p>
+              <p className="mt-0.5 leading-[1.45]">
+                {page ? <FactLink value={value} page={page} /> : value}
+              </p>
             </div>
           ))}
         </div>
       </div>
     </section>
+  );
+}
+
+/** A fact with a page of its own behind it, opened the way the bio's references are. */
+function FactLink({ value, page }: { value: string; page: SetupPageId }) {
+  const href = useHref(SETUP_PAGES[page].path);
+  const split = value.lastIndexOf(" ");
+  return (
+    <>
+      {value.slice(0, split + 1)}
+      <Ref tail={value.slice(split + 1)} href={href} label={`${SETUP_PAGES[page].title} page`} />
+    </>
   );
 }
 

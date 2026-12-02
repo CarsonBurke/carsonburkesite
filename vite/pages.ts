@@ -3,6 +3,7 @@ import { join } from "node:path";
 import sharp from "sharp";
 import type { Plugin } from "vite";
 import { byNewestFirst, parsePost, type Post } from "../src/content/frontmatter.ts";
+import { SETUP_PAGES } from "../src/data/setup-pages.ts";
 
 const POSTS_DIR = "src/content/posts";
 const MEDIA_DIR = "src/assets/media";
@@ -54,10 +55,11 @@ function headTags(page: PageMeta, base: string): string {
     tag("name", "description", page.description),
     `    <link rel="canonical" href="${escape(url)}" />`,
     tag("name", "author", SITE.name),
-    // Matches the window background so mobile browser chrome stays neutral;
-    // Discord paints its embed stripe with whichever one it reads.
-    `    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafb" />`,
-    `    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#222226" />`,
+    // Matches the default palette's window background (Catppuccin Latte mantle
+    // and Mocha base) so mobile browser chrome stays neutral; Discord paints its
+    // embed stripe with whichever one it reads.
+    `    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e6e9ef" />`,
+    `    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e1e2e" />`,
     tag("property", "og:site_name", SITE.name),
     tag("property", "og:type", page.article ? "article" : "website"),
     tag("property", "og:url", url),
@@ -92,13 +94,22 @@ function headTags(page: PageMeta, base: string): string {
         url,
         author: { "@type": "Person", name: SITE.name, url: `${SITE.origin}${base}` },
       }
-    : {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        name: SITE.name,
-        description: SITE.description,
-        url,
-      };
+    : page.path
+      ? {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          name: page.title,
+          description: page.description,
+          url,
+          isPartOf: { "@type": "WebSite", name: SITE.name, url: `${SITE.origin}${base}` },
+        }
+      : {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: SITE.name,
+          description: SITE.description,
+          url,
+        };
   lines.push(
     `    <script type="application/ld+json">${JSON.stringify(structured).replace(/</g, "\\u003c")}</script>`,
   );
@@ -117,6 +128,19 @@ async function cardBackground(source: string) {
   return alpha === 0 || r === undefined || g === undefined || b === undefined
     ? CARD_FALLBACK_BG
     : { r, g, b };
+}
+
+/** Writes a link card cut from one bundled image, letterboxed whole onto its corner colour. */
+async function writeCard(source: string, name: string, outDir: string) {
+  const background = await cardBackground(source);
+  const file = `og/${name}.png`;
+  mkdirSync(join(outDir, "og"), { recursive: true });
+  await sharp(source, { animated: false })
+    .resize({ ...CARD, fit: "contain", background })
+    .flatten({ background })
+    .png({ compressionLevel: 9 })
+    .toFile(join(outDir, file));
+  return file;
 }
 
 /**
@@ -144,17 +168,7 @@ async function buildCard(post: Post, outDir: string) {
     }),
   );
   const best = shapes.reduce((a, b) => (b.distance < a.distance ? b : a));
-  const source = join(MEDIA_DIR, best.file);
-  const background = await cardBackground(source);
-
-  const file = `og/${post.slug}.png`;
-  mkdirSync(join(outDir, "og"), { recursive: true });
-  await sharp(source, { animated: false })
-    .resize({ ...CARD, fit: "contain", background })
-    .flatten({ background })
-    .png({ compressionLevel: 9 })
-    .toFile(join(outDir, file));
-  return file;
+  return writeCard(join(MEDIA_DIR, best.file), post.slug, outDir);
 }
 
 function readPosts(): Post[] {
@@ -217,6 +231,40 @@ export function pages(): Plugin {
       writeFileSync(join(outDir, "404.html"), template);
 
       const home = headTags(homeMeta(base), base);
+      // Static hosts commonly resolve an extensionless request from <name>.html
+      // and a directory request from its index.html. A shared link may carry
+      // either shape, so both exist with the same bytes.
+      const writePage = (path: string, meta: string) => {
+        const page = template.replace(home, meta);
+        mkdirSync(join(outDir, path), { recursive: true });
+        writeFileSync(join(outDir, `${path}.html`), page);
+        writeFileSync(join(outDir, path, "index.html"), page);
+      };
+
+      for (const setup of Object.values(SETUP_PAGES)) {
+        const path = setup.path.replace(/^\//, "");
+        const card = "card" in setup ? setup.card : null;
+        const image = card
+          ? {
+              url: `${SITE.origin}${base}${await writeCard(join(MEDIA_DIR, card.source), path.replace(/\//g, "-"), outDir)}`,
+              alt: card.alt,
+              ...CARD,
+              type: "image/png",
+            }
+          : homeMeta(base).image;
+        const meta = headTags(
+          {
+            title: setup.title,
+            documentTitle: `${setup.title}, ${SITE.name}`,
+            description: setup.description,
+            path: `${path}/`,
+            image,
+          },
+          base,
+        );
+        writePage(path, meta);
+      }
+
       for (const post of readPosts()) {
         const card = await buildCard(post, outDir);
         const meta = headTags(
@@ -232,13 +280,7 @@ export function pages(): Plugin {
           },
           base,
         );
-        const page = template.replace(home, meta);
-        // Static hosts commonly resolve an extensionless request from
-        // <name>.html and a directory request from its index.html. A shared
-        // link may carry either shape, so both exist with the same bytes.
-        mkdirSync(join(outDir, "writing", post.slug), { recursive: true });
-        writeFileSync(join(outDir, "writing", `${post.slug}.html`), page);
-        writeFileSync(join(outDir, "writing", post.slug, "index.html"), page);
+        writePage(`writing/${post.slug}`, meta);
       }
     },
   };

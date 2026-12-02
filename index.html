@@ -15,9 +15,15 @@
         const dark = pref
           ? pref === "dark"
           : window.matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.dataset.theme = dark ? "dark" : "light";
-        const accent = localStorage.getItem("accent");
-        if (accent) document.documentElement.dataset.accent = accent;
+        const root = document.documentElement;
+        root.dataset.theme = dark ? "dark" : "light";
+        // Mirrors src/lib/appearance.ts: Catppuccin with lavender unless chosen otherwise.
+        const palette = localStorage.getItem("palette") === "adwaita" ? "adwaita" : "catppuccin";
+        root.dataset.palette = palette;
+        root.dataset.accent =
+          palette === "adwaita"
+            ? localStorage.getItem("accent") || "blue"
+            : localStorage.getItem("catppuccin-accent") || "lavender";
       })();
     </script>
   </head>

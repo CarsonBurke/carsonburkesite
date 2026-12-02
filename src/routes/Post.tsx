@@ -1,22 +1,16 @@
-import { useEffect } from "react";
 import { Link, useParams } from "react-router";
 import { ArrowLeftIcon, ExternalIcon, PlayIcon } from "../components/Icon.tsx";
 import { Markdown } from "../components/Markdown.tsx";
 import { POSTS, formatDate, type Post as PostData } from "../content/posts.ts";
 import { NEW_TAB } from "../lib/links.ts";
+import { useDocumentTitle } from "../lib/useDocumentTitle.ts";
 import { NotFound } from "./NotFound.tsx";
 
 export function Post() {
   const { slug } = useParams();
   const post = POSTS.find((candidate) => candidate.slug === slug);
 
-  useEffect(() => {
-    if (!post) return;
-    document.title = `${post.title}, Carson Burke`;
-    return () => {
-      document.title = "Carson Burke";
-    };
-  }, [post]);
+  useDocumentTitle(post?.title);
 
   if (!post) return <NotFound />;
 
