@@ -89,41 +89,54 @@ export function HeaderBar() {
           <span className="hidden sm:inline">Carson Burke</span>
         </Link>
 
-        <nav className="ml-auto flex items-center min-[360px]:gap-0.5 sm:gap-1" aria-label="Sections">
-          {SECTIONS.map(({ id, label }) =>
-            // Off the home route this must go through the router, or an
-            // origin-absolute href would drop the /carsonburkesite/ base.
-            onHome ? (
-              <a
-                key={id}
-                href={`#${id}`}
-                className={NAV_ITEM}
-                style={
-                  active === id
-                    ? {
-                        backgroundColor:
-                          "color-mix(in srgb, var(--accent-bg-color) 16%, transparent)",
-                        color: "var(--accent-color)",
-                      }
-                    : undefined
-                }
-                aria-current={active === id ? "true" : undefined}
-              >
-                {label}
-              </a>
-            ) : (
-              <Link
-                key={id}
-                to={{ pathname: "/", hash: `#${id}` }}
-                className={NAV_ITEM}
-              >
-                {label}
-              </Link>
-            ),
-          )}
-          <SetupMenu className={NAV_ITEM} />
+        <div className="ml-auto flex min-w-0 items-center min-[360px]:gap-0.5 sm:gap-1">
+          {/*
+           * The links cannot shrink, so on a viewport narrower than they are (a
+           * phone with a large system font or page zoom) they scroll in place.
+           * Left to overflow, they would widen the page, and Chromium on Android
+           * zooms the whole page out to fit. The vertical padding keeps focus rings
+           * clear of the clip; from sm up everything fits and nothing clips the Setup
+           * panel, which is anchored inside.
+           */}
+          <nav
+            className="-my-1 flex min-w-0 items-center overflow-x-auto py-1 [scrollbar-width:none] min-[360px]:gap-0.5 sm:gap-1 sm:overflow-visible"
+            aria-label="Sections"
+          >
+            {SECTIONS.map(({ id, label }) =>
+              // Off the home route this must go through the router, or an
+              // origin-absolute href would drop the /carsonburkesite/ base.
+              onHome ? (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  className={NAV_ITEM}
+                  style={
+                    active === id
+                      ? {
+                          backgroundColor:
+                            "color-mix(in srgb, var(--accent-bg-color) 16%, transparent)",
+                          color: "var(--accent-color)",
+                        }
+                      : undefined
+                  }
+                  aria-current={active === id ? "true" : undefined}
+                >
+                  {label}
+                </a>
+              ) : (
+                <Link
+                  key={id}
+                  to={{ pathname: "/", hash: `#${id}` }}
+                  className={NAV_ITEM}
+                >
+                  {label}
+                </Link>
+              ),
+            )}
+            <SetupMenu className={NAV_ITEM} />
+          </nav>
           <AppearanceMenu />
-        </nav>
+        </div>
       </div>
     </header>
   );

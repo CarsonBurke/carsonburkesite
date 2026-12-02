@@ -19,7 +19,8 @@ export function SetupHeader({ page }: { page: SetupPageId }) {
 
   return (
     <header className="mx-auto max-w-5xl px-4 pt-12 pb-10">
-      <nav aria-label="Setup" className="adw-toggle-group mb-6">
+      {/* On a narrow phone the segments shrink to fit rather than widening the page. */}
+      <nav aria-label="Setup" className="adw-toggle-group mb-6 max-w-full">
         {(Object.keys(SETUP_PAGES) as SetupPageId[]).map((id) => {
           const Icon = SETUP_ICONS[id];
           return (
@@ -27,10 +28,10 @@ export function SetupHeader({ page }: { page: SetupPageId }) {
               key={id}
               to={SETUP_PAGES[id].path}
               aria-current={id === page ? "page" : undefined}
-              className="adw-toggle gap-2 !px-3 font-bold no-underline"
+              className="adw-toggle min-w-0 gap-2 !px-2 font-bold no-underline min-[360px]:!px-3"
             >
-              <Icon size={15} />
-              {SETUP_PAGES[id].title}
+              <Icon size={15} className="hidden shrink-0 min-[360px]:block" />
+              <span className="truncate">{SETUP_PAGES[id].title}</span>
             </Link>
           );
         })}
