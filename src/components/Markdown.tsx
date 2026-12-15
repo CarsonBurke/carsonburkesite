@@ -123,7 +123,11 @@ const loneImage = (node: Element | undefined) => {
 };
 
 const components: Components = {
-  h2: ({ children }) => <h2 className="title-2 mt-12 mb-3">{children}</h2>,
+  h2: ({ children, className, id }) => (
+    <h2 id={id} className={className === "sr-only" ? "sr-only" : "title-2 mt-12 mb-3"}>
+      {children}
+    </h2>
+  ),
   h3: ({ children }) => <h3 className="title-4 mt-8 mb-2">{children}</h3>,
   p: ({ children, node }) => {
     // A standalone image becomes a figure; a <figure> may not sit inside a <p>.
@@ -143,7 +147,25 @@ const components: Components = {
   },
   ul: ({ children }) => <ul className="my-4 list-disc space-y-2 pl-5">{children}</ul>,
   ol: ({ children }) => <ol className="my-4 list-decimal space-y-2 pl-5">{children}</ol>,
-  li: ({ children }) => <li className="leading-[1.6]">{children}</li>,
+  li: ({ children, id }) => (
+    <li id={id} className="leading-[1.6]">
+      {children}
+    </li>
+  ),
+  sup: ({ children }) => <sup className="ml-[1px] text-[0.72em] leading-none">{children}</sup>,
+  section: ({ children, ...props }) => {
+    if ("data-footnotes" in props) {
+      return (
+        <section
+          {...props}
+          className="mt-10 border-t border-[var(--card-shade-color)] pt-6 text-[0.92rem] dimmed"
+        >
+          {children}
+        </section>
+      );
+    }
+    return <section {...props}>{children}</section>;
+  },
   hr: () => <hr className="separator my-10 h-px border-0" />,
   blockquote: ({ children }) => (
     <blockquote
@@ -153,10 +175,17 @@ const components: Components = {
       {children}
     </blockquote>
   ),
-  a: ({ href, children }) => {
+  a: ({ href, children, id, ...props }) => {
     const external = href?.startsWith("http") ?? false;
     return (
-      <a className="link-accent" href={href} {...(external ? NEW_TAB : {})}>
+      <a
+        id={id}
+        className="link-accent"
+        href={href}
+        {...("data-footnote-ref" in props ? { "data-footnote-ref": "" } : {})}
+        {...("data-footnote-backref" in props ? { "data-footnote-backref": "" } : {})}
+        {...(external ? NEW_TAB : {})}
+      >
         {children}
         {external && <ExternalIcon size={12} className="ml-[3px] inline align-baseline" />}
       </a>
