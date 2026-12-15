@@ -335,6 +335,7 @@ function ProjectCard({ project }: { project: Project }) {
                 <ThemedImage
                   image={image}
                   alt={alt}
+                  label={caption}
                   className="h-auto w-full rounded-[9px]"
                   style={{ boxShadow: "0 0 0 1px var(--card-shade-color)" }}
                 />
@@ -402,6 +403,7 @@ function ProjectTile({ project }: { project: Project }) {
         <ThemedImage
           image={image}
           alt={image.alt}
+          label={image.caption}
           className={`aspect-[16/9] w-full ${image.fit === "contain" ? "object-contain" : "object-cover object-top"}`}
         />
       )}
