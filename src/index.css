@@ -716,3 +716,9 @@
     text-decoration-color: color-mix(in srgb, var(--accent-color) 35%, transparent);
   }
 }
+
+@media (max-width: 639px) {
+  .media-pair-back {
+    margin-top: var(--stack-pull, -36%);
+  }
+}

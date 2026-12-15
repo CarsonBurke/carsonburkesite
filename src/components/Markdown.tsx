@@ -81,6 +81,8 @@ function Gallery({ source }: { source: string }) {
     });
 
   if (items.length === 2) {
+    const firstImg = media(items[0]!.file);
+    const pull = -(0.86 * (firstImg.height / firstImg.width) * 0.58 * 100);
     return (
       <div className="my-8">
         <div className="grid sm:grid-cols-2 sm:gap-4">
@@ -90,7 +92,12 @@ function Gallery({ source }: { source: string }) {
               className={
                 idx === 0
                   ? "relative z-20 m-0 w-[86%] sm:w-full"
-                  : "relative z-10 m-0 -mt-[46%] ml-auto w-[86%] transition-transform duration-200 hover:-translate-y-0.5 sm:m-0 sm:w-full sm:hover:translate-y-0"
+                  : "media-pair-back relative z-10 m-0 ml-auto w-[86%] transition-transform duration-200 hover:-translate-y-0.5 sm:m-0 sm:w-full sm:hover:translate-y-0"
+              }
+              style={
+                idx === 1
+                  ? ({ "--stack-pull": `${pull.toFixed(2)}%` } as CSSProperties)
+                  : undefined
               }
             >
               <div

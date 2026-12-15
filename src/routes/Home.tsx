@@ -1,4 +1,4 @@
-import { useCallback, useState, type KeyboardEvent } from "react";
+import { useCallback, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Link, useHref } from "react-router";
 import {
   ChevronDownIcon,
@@ -328,36 +328,45 @@ function ProjectCard({ project, priority = false }: { project: Project; priority
           (project.media.length === 2 ? (
             <div className="mt-5">
               <div className="grid sm:grid-cols-2 sm:gap-4">
-                {project.media.map(({ alt, caption, ...image }, mediaIndex) => (
-                  <figure
-                    key={image.src}
-                    className={
-                      mediaIndex === 0
-                        ? "relative z-20 m-0 w-[86%] sm:w-full"
-                        : "relative z-10 m-0 -mt-[46%] ml-auto w-[86%] transition-transform duration-200 hover:-translate-y-0.5 sm:m-0 sm:w-full sm:hover:translate-y-0"
-                    }
-                  >
-                    <div
+                {project.media.map(({ alt, caption, ...image }, mediaIndex) => {
+                  const first = project.media![0]!;
+                  const pull = -(0.86 * (first.height / first.width) * 0.58 * 100);
+                  return (
+                    <figure
+                      key={image.src}
                       className={
                         mediaIndex === 0
-                          ? "overflow-hidden rounded-[9px] ring-1 ring-[var(--card-shade-color)] shadow-[0_14px_32px_rgb(0_0_6/38%)] sm:shadow-none"
-                          : "overflow-hidden rounded-[9px] ring-1 ring-[var(--card-shade-color)] opacity-95 shadow-[0_6px_18px_rgb(0_0_6/22%)] sm:opacity-100 sm:shadow-none"
+                          ? "relative z-20 m-0 w-[86%] sm:w-full"
+                          : "media-pair-back relative z-10 m-0 ml-auto w-[86%] transition-transform duration-200 hover:-translate-y-0.5 sm:m-0 sm:w-full sm:hover:translate-y-0"
+                      }
+                      style={
+                        mediaIndex === 1
+                          ? ({ "--stack-pull": `${pull.toFixed(2)}%` } as CSSProperties)
+                          : undefined
                       }
                     >
-                      <ThemedImage
-                        image={image}
-                        alt={alt}
-                        label={caption}
-                        priority={priority && mediaIndex === 0}
-                        sizes="(max-width: 640px) 82vw, 460px"
-                        className="h-auto w-full rounded-[9px]"
-                      />
-                    </div>
-                    <figcaption className="caption dimmed mt-2 hidden sm:block">
-                      {caption}
-                    </figcaption>
-                  </figure>
-                ))}
+                      <div
+                        className={
+                          mediaIndex === 0
+                            ? "overflow-hidden rounded-[9px] ring-1 ring-[var(--card-shade-color)] shadow-[0_14px_32px_rgb(0_0_6/38%)] sm:shadow-none"
+                            : "overflow-hidden rounded-[9px] ring-1 ring-[var(--card-shade-color)] opacity-95 shadow-[0_6px_18px_rgb(0_0_6/22%)] sm:opacity-100 sm:shadow-none"
+                        }
+                      >
+                        <ThemedImage
+                          image={image}
+                          alt={alt}
+                          label={caption}
+                          priority={priority && mediaIndex === 0}
+                          sizes="(max-width: 640px) 82vw, 460px"
+                          className="h-auto w-full rounded-[9px]"
+                        />
+                      </div>
+                      <figcaption className="caption dimmed mt-2 hidden sm:block">
+                        {caption}
+                      </figcaption>
+                    </figure>
+                  );
+                })}
               </div>
               <p className="caption dimmed mt-2.5 sm:hidden">{project.media[0]?.caption}</p>
             </div>
