@@ -324,32 +324,61 @@ function ProjectCard({ project, priority = false }: { project: Project; priority
         {/* The caveat sits beside the numbers it qualifies, not behind a disclosure. */}
         {project.caveat && <p className="caption dimmed mt-3">{project.caveat}</p>}
 
-        {project.media && (
-          <div
-            className={
-              project.media.length > 1 ? "mt-5 grid gap-4 sm:grid-cols-2" : "mt-5 grid gap-4"
-            }
-          >
-            {project.media.map(({ alt, caption, ...image }, mediaIndex) => (
-              <figure key={image.src} className="m-0">
-                <ThemedImage
-                  image={image}
-                  alt={alt}
-                  label={caption}
-                  priority={priority && mediaIndex === 0}
-                  sizes={
-                    project.media && project.media.length > 1
-                      ? "(max-width: 640px) calc(100vw - 4.5rem), 460px"
-                      : "(max-width: 1024px) calc(100vw - 4.5rem), 950px"
-                  }
-                  className="h-auto w-full rounded-[9px]"
-                  style={{ boxShadow: "0 0 0 1px var(--card-shade-color)" }}
-                />
-                <figcaption className="caption dimmed mt-2">{caption}</figcaption>
-              </figure>
-            ))}
-          </div>
-        )}
+        {project.media &&
+          (project.media.length === 2 ? (
+            <div className="mt-5">
+              <div className="grid sm:grid-cols-2 sm:gap-4">
+                {project.media.map(({ alt, caption, ...image }, mediaIndex) => (
+                  <figure
+                    key={image.src}
+                    className={
+                      mediaIndex === 0
+                        ? "relative z-20 m-0 w-[86%] sm:w-full"
+                        : "relative z-10 m-0 -mt-[46%] ml-auto w-[86%] transition-transform duration-200 hover:-translate-y-0.5 sm:m-0 sm:w-full sm:hover:translate-y-0"
+                    }
+                  >
+                    <div
+                      className={
+                        mediaIndex === 0
+                          ? "overflow-hidden rounded-[9px] ring-1 ring-[var(--card-shade-color)] shadow-[0_14px_32px_rgb(0_0_6/38%)] sm:shadow-none"
+                          : "overflow-hidden rounded-[9px] ring-1 ring-[var(--card-shade-color)] opacity-95 shadow-[0_6px_18px_rgb(0_0_6/22%)] sm:opacity-100 sm:shadow-none"
+                      }
+                    >
+                      <ThemedImage
+                        image={image}
+                        alt={alt}
+                        label={caption}
+                        priority={priority && mediaIndex === 0}
+                        sizes="(max-width: 640px) 82vw, 460px"
+                        className="h-auto w-full rounded-[9px]"
+                      />
+                    </div>
+                    <figcaption className="caption dimmed mt-2 hidden sm:block">
+                      {caption}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+              <p className="caption dimmed mt-2.5 sm:hidden">{project.media[0]?.caption}</p>
+            </div>
+          ) : (
+            <div className="mt-5 grid gap-4">
+              {project.media.map(({ alt, caption, ...image }, mediaIndex) => (
+                <figure key={image.src} className="m-0">
+                  <ThemedImage
+                    image={image}
+                    alt={alt}
+                    label={caption}
+                    priority={priority && mediaIndex === 0}
+                    sizes="(max-width: 1024px) calc(100vw - 4.5rem), 950px"
+                    className="h-auto w-full rounded-[9px]"
+                    style={{ boxShadow: "0 0 0 1px var(--card-shade-color)" }}
+                  />
+                  <figcaption className="caption dimmed mt-2">{caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          ))}
 
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <ProjectLinks project={project} />

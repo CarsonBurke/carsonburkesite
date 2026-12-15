@@ -80,6 +80,45 @@ function Gallery({ source }: { source: string }) {
       return { file, caption, alt };
     });
 
+  if (items.length === 2) {
+    return (
+      <div className="my-8">
+        <div className="grid sm:grid-cols-2 sm:gap-4">
+          {items.map(({ file, caption, alt }, idx) => (
+            <figure
+              key={file}
+              className={
+                idx === 0
+                  ? "relative z-20 m-0 w-[86%] sm:w-full"
+                  : "relative z-10 m-0 -mt-[46%] ml-auto w-[86%] transition-transform duration-200 hover:-translate-y-0.5 sm:m-0 sm:w-full sm:hover:translate-y-0"
+              }
+            >
+              <div
+                className={
+                  idx === 0
+                    ? "overflow-hidden rounded-[12px] ring-1 ring-[var(--card-shade-color)] shadow-[0_14px_32px_rgb(0_0_6/38%)] sm:shadow-none"
+                    : "overflow-hidden rounded-[12px] ring-1 ring-[var(--card-shade-color)] opacity-95 shadow-[0_6px_18px_rgb(0_0_6/22%)] sm:opacity-100 sm:shadow-none"
+                }
+              >
+                <ThemedImage
+                  image={media(file)}
+                  alt={alt}
+                  label={caption}
+                  sizes={GALLERY_IMAGE_SIZES}
+                  className="h-auto w-full rounded-[12px]"
+                />
+              </div>
+              <figcaption className="caption dimmed mt-2 hidden sm:block">{caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+        {items[0]?.caption && (
+          <p className="caption dimmed mt-2.5 sm:hidden">{items[0].caption}</p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="my-8 grid gap-4 sm:grid-cols-2">
       {items.map(({ file, caption, alt }) => (
