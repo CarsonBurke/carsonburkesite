@@ -188,3 +188,11 @@ export function TerminalIcon({ size = 16, className }: IconProps) {
     </svg>
   );
 }
+
+export function CloseIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg {...base(size)} className={className}>
+      <path d="M4 4l8 8M12 4l-8 8" {...stroke} />
+    </svg>
+  );
+}

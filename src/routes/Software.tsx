@@ -110,6 +110,8 @@ function ToolCard({ tool }: { tool: Tool }) {
           <ThemedImage
             image={media}
             alt={media.alt}
+            label={tool.name}
+            sizes="(max-width: 1024px) calc(100vw - 4.5rem), 460px"
             className="h-auto w-full rounded-[9px]"
             style={{ boxShadow: "0 0 0 1px var(--card-shade-color)" }}
           />

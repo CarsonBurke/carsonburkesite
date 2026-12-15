@@ -8,28 +8,27 @@ import { SETUP_PAGES } from "../src/data/setup-pages.ts";
 const POSTS_DIR = "src/content/posts";
 const MEDIA_DIR = "src/assets/media";
 const CARD = { width: 1200, height: 630 };
-/** Bars behind a letterboxed card when the source image has no opaque corner. */
 const CARD_FALLBACK_BG = { r: 0x1d, g: 0x1d, b: 0x20 };
 
 const SITE = {
   name: "Carson Burke",
   description:
-    "Machine learning, Rust, and Linux desktop software. A Kaggle gold medal, trading agents, a Screeps colony policy, CleanRL ablations, COSMIC applets.",
+    "Machine learning, Rust, and Linux desktop software. 1st place in Enveda CASMI 2026, Kaggle gold medalist, RL trading agents, Screeps colony policy, CleanRL ablations, and COSMIC applets.",
   origin: process.env.SITE_ORIGIN ?? "https://carsonburke.com",
+  email: "carson@carsonburke.com",
+  sameAs: ["https://github.com/CarsonBurke", "https://www.kaggle.com/marvintmb"],
 };
 
 const MARKER = "<!--meta-->";
 
 type PageMeta = {
-  /** The card's headline. Unfurlers print og:site_name above it already. */
   title: string;
-  /** The browser tab, where the site name has to be spelled out. */
   documentTitle: string;
   description: string;
-  /** Route without the base or a leading slash: "" for home. */
   path: string;
   image: { url: string; alt: string; width: number; height: number; type: string };
   article?: Post;
+  noindex?: boolean;
 };
 
 const escape = (value: string) =>
@@ -42,25 +41,33 @@ const escape = (value: string) =>
 const tag = (attribute: "name" | "property", key: string, value: string) =>
   `    <meta ${attribute}="${key}" content="${escape(value)}" />`;
 
-/**
- * Every head tag a link unfurler reads. Discord, Slack and Twitter all want an
- * absolute image URL with its dimensions declared, and Twitter needs the card
- * type spelled out or it shows nothing at all.
- */
+function canonicalUrl(base: string, path: string): string {
+  const clean = path.replace(/^\/+|\/+$/g, "");
+  return clean ? `${SITE.origin}${base}${clean}` : `${SITE.origin}${base}`;
+}
+
 function headTags(page: PageMeta, base: string): string {
-  const url = `${SITE.origin}${base}${page.path}`;
+  const url = canonicalUrl(base, page.path);
+  const homeUrl = canonicalUrl(base, "");
+  const rssUrl = `${SITE.origin}${base}rss.xml`;
   const large = page.image.width >= 600;
   const lines = [
     `    <title>${escape(page.documentTitle)}</title>`,
     tag("name", "description", page.description),
     `    <link rel="canonical" href="${escape(url)}" />`,
+    `    <link rel="alternate" type="application/rss+xml" title="${escape(SITE.name)}" href="${escape(rssUrl)}" />`,
     tag("name", "author", SITE.name),
-    // Matches the default palette's window background (Catppuccin Latte mantle
-    // and Mocha base) so mobile browser chrome stays neutral; Discord paints its
-    // embed stripe with whichever one it reads.
     `    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e6e9ef" />`,
     `    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e1e2e" />`,
+  ];
+
+  if (page.noindex) {
+    lines.push(tag("name", "robots", "noindex, follow"));
+  }
+
+  lines.push(
     tag("property", "og:site_name", SITE.name),
+    tag("property", "og:locale", "en_US"),
     tag("property", "og:type", page.article ? "article" : "website"),
     tag("property", "og:url", url),
     tag("property", "og:title", page.title),
@@ -75,49 +82,107 @@ function headTags(page: PageMeta, base: string): string {
     tag("name", "twitter:description", page.description),
     tag("name", "twitter:image", page.image.url),
     tag("name", "twitter:image:alt", page.image.alt),
-  ];
+  );
 
   if (page.article) {
     lines.push(tag("property", "article:published_time", page.article.date));
+    lines.push(tag("property", "article:author", homeUrl));
     for (const topic of page.article.tags) lines.push(tag("property", "article:tag", topic));
   }
 
-  const structured = page.article
-    ? {
-        "@context": "https://schema.org",
-        "@type": "BlogPosting",
-        headline: page.article.title,
-        description: page.article.summary,
-        datePublished: page.article.date,
-        keywords: page.article.tags.join(", "),
-        image: page.image.url,
-        url,
-        author: { "@type": "Person", name: SITE.name, url: `${SITE.origin}${base}` },
-      }
-    : page.path
+  if (!page.noindex) {
+    const person = {
+      "@type": "Person",
+      "@id": `${homeUrl}#person`,
+      name: SITE.name,
+      url: homeUrl,
+      email: `mailto:${SITE.email}`,
+      image: `${SITE.origin}${base}icon-512.png`,
+      sameAs: SITE.sameAs,
+      knowsAbout: [
+        "Machine Learning",
+        "Reinforcement Learning",
+        "Mass Spectrometry",
+        "Rust",
+        "PyTorch",
+        "Linux",
+      ],
+    };
+
+    const structured = page.article
       ? {
           "@context": "https://schema.org",
-          "@type": "WebPage",
-          name: page.title,
-          description: page.description,
-          url,
-          isPartOf: { "@type": "WebSite", name: SITE.name, url: `${SITE.origin}${base}` },
+          "@graph": [
+            {
+              "@type": "BlogPosting",
+              headline: page.article.title,
+              description: page.article.summary,
+              datePublished: page.article.date,
+              dateModified: page.article.date,
+              wordCount: page.article.wordCount,
+              inLanguage: "en",
+              keywords: page.article.tags.join(", "),
+              image: page.image.url,
+              url,
+              mainEntityOfPage: { "@type": "WebPage", "@id": url },
+              author: { "@type": "Person", name: SITE.name, url: homeUrl },
+              publisher: { "@type": "Person", name: SITE.name, url: homeUrl },
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: homeUrl },
+                { "@type": "ListItem", position: 2, name: "Writing", item: `${homeUrl}#writing` },
+                { "@type": "ListItem", position: 3, name: page.article.title, item: url },
+              ],
+            },
+          ],
         }
-      : {
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          name: SITE.name,
-          description: SITE.description,
-          url,
-        };
-  lines.push(
-    `    <script type="application/ld+json">${JSON.stringify(structured).replace(/</g, "\\u003c")}</script>`,
-  );
+      : page.path
+        ? {
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "WebPage",
+                name: page.title,
+                description: page.description,
+                inLanguage: "en",
+                url,
+                isPartOf: { "@type": "WebSite", name: SITE.name, url: homeUrl },
+              },
+              {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  { "@type": "ListItem", position: 1, name: "Home", item: homeUrl },
+                  { "@type": "ListItem", position: 2, name: page.title, item: url },
+                ],
+              },
+            ],
+          }
+        : {
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "WebSite",
+                "@id": `${homeUrl}#website`,
+                name: SITE.name,
+                description: SITE.description,
+                inLanguage: "en",
+                url: homeUrl,
+                author: { "@id": `${homeUrl}#person` },
+              },
+              person,
+            ],
+          };
+
+    lines.push(
+      `    <script type="application/ld+json">${JSON.stringify(structured).replace(/</g, "\\u003c")}</script>`,
+    );
+  }
 
   return lines.join("\n");
 }
 
-/** The card sits on the source image's own corner colour, so the bars vanish. */
 async function cardBackground(source: string) {
   const { data } = await sharp(source, { animated: false })
     .extract({ left: 0, top: 0, width: 1, height: 1 })
@@ -130,7 +195,6 @@ async function cardBackground(source: string) {
     : { r, g, b };
 }
 
-/** Writes a link card cut from one bundled image, letterboxed whole onto its corner colour. */
 async function writeCard(source: string, name: string, outDir: string) {
   const background = await cardBackground(source);
   const file = `og/${name}.png`;
@@ -143,12 +207,6 @@ async function writeCard(source: string, name: string, outDir: string) {
   return file;
 }
 
-/**
- * Cards are the post's own screenshots rather than generated typography: no
- * build host needs the site's fonts, and the picture a reader sees in Discord
- * is one they will meet again in the post. Whichever image is closest in shape
- * to the card wins, and it is fitted whole so no chart loses an axis.
- */
 async function buildCard(post: Post, outDir: string) {
   const referenced = [...new Set(post.body.match(/[\w-]+\.(?:webp|png|jpe?g)/g) ?? [])].filter(
     (file) => readdirSync(MEDIA_DIR).includes(file),
@@ -161,9 +219,6 @@ async function buildCard(post: Post, outDir: string) {
       const { width = 1, height = 1 } = await sharp(join(MEDIA_DIR, file), {
         animated: false,
       }).metadata();
-      // Log distance, or a square would beat a wide chart at a wide card:
-      // 1.0 sits 0.91 from 1.91 in plain arithmetic while 3.0 sits 1.09 away,
-      // yet the wide image is the one that fills the frame.
       return { file, distance: Math.abs(Math.log(width / height / target)) };
     }),
   );
@@ -187,8 +242,6 @@ function homeMeta(base: string): PageMeta {
     description: SITE.description,
     path: "",
     image: {
-      // The square avatar, so unfurlers show a portrait thumbnail instead of
-      // upscaling a 512px icon into a wide card.
       url: `${SITE.origin}${base}icon-512.png`,
       alt: "Carson Burke's profile picture",
       width: 512,
@@ -198,42 +251,113 @@ function homeMeta(base: string): PageMeta {
   };
 }
 
-/**
- * Static hosts return 404.html for unknown paths rather than applying an SPA
- * rewrite. Writing a real page per post gives crawlers a 200 with the post's
- * own title, summary and card, and the 404 copy keeps every other deep link
- * working.
- */
+function buildSitemap(base: string, posts: Post[]): string {
+  const latestDate = posts[0]?.date ?? new Date().toISOString().slice(0, 10);
+  const entries: { loc: string; lastmod: string; priority: string }[] = [
+    { loc: canonicalUrl(base, ""), lastmod: latestDate, priority: "1.0" },
+    ...posts.map((post) => ({
+      loc: canonicalUrl(base, `writing/${post.slug}`),
+      lastmod: post.date,
+      priority: "0.9",
+    })),
+    ...Object.values(SETUP_PAGES).map((setup) => ({
+      loc: canonicalUrl(base, setup.path),
+      lastmod: latestDate,
+      priority: "0.6",
+    })),
+  ];
+
+  const urls = entries
+    .map(
+      ({ loc, lastmod, priority }) =>
+        `  <url>\n    <loc>${escape(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${priority}</priority>\n  </url>`,
+    )
+    .join("\n");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
+function buildRss(base: string, posts: Post[]): string {
+  const homeUrl = canonicalUrl(base, "");
+  const feedUrl = `${SITE.origin}${base}rss.xml`;
+  const lastBuild = posts[0]
+    ? new Date(`${posts[0].date}T00:00:00Z`).toUTCString()
+    : new Date().toUTCString();
+
+  const items = posts
+    .map((post) => {
+      const link = canonicalUrl(base, `writing/${post.slug}`);
+      const pubDate = new Date(`${post.date}T00:00:00Z`).toUTCString();
+      const categories = post.tags.map((t) => `      <category>${escape(t)}</category>`).join("\n");
+      return [
+        "    <item>",
+        `      <title>${escape(post.title)}</title>`,
+        `      <link>${escape(link)}</link>`,
+        `      <guid isPermaLink="true">${escape(link)}</guid>`,
+        `      <pubDate>${pubDate}</pubDate>`,
+        `      <description>${escape(post.summary)}</description>`,
+        categories,
+        "    </item>",
+      ]
+        .filter(Boolean)
+        .join("\n");
+    })
+    .join("\n");
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    "  <channel>",
+    `    <title>${escape(SITE.name)}</title>`,
+    `    <link>${escape(homeUrl)}</link>`,
+    `    <atom:link href="${escape(feedUrl)}" rel="self" type="application/rss+xml" />`,
+    `    <description>${escape(SITE.description)}</description>`,
+    "    <language>en-us</language>",
+    `    <lastBuildDate>${lastBuild}</lastBuildDate>`,
+    items,
+    "  </channel>",
+    "</rss>",
+    "",
+  ].join("\n");
+}
+
 export function pages(): Plugin {
   let base = "/";
+  let isSsr = false;
 
   return {
     name: "pages",
     configResolved(config) {
       base = config.base;
+      isSsr = Boolean(config.build.ssr);
     },
     transformIndexHtml: {
       order: "pre",
       handler(html) {
-        // Dev serves the home meta; the build replaces this per page.
         return html.replace(MARKER, headTags(homeMeta(base), base));
       },
     },
     async writeBundle(options, bundle) {
+      if (isSsr) return;
       const outDir = options.dir;
       const index = bundle["index.html"];
       if (!outDir || !index || index.type !== "asset") return;
       const template = String(index.source);
 
-      // transformIndexHtml already put the home meta in; both site-level pages
-      // reuse it, and 404.html is the fallback for unknown deep links.
       writeFileSync(join(outDir, "index.html"), template);
-      writeFileSync(join(outDir, "404.html"), template);
 
       const home = headTags(homeMeta(base), base);
-      // Static hosts commonly resolve an extensionless request from <name>.html
-      // and a directory request from its index.html. A shared link may carry
-      // either shape, so both exist with the same bytes.
+      const notFoundMeta = headTags(
+        {
+          ...homeMeta(base),
+          title: "Not found",
+          documentTitle: `Not found, ${SITE.name}`,
+          noindex: true,
+        },
+        base,
+      );
+      writeFileSync(join(outDir, "404.html"), template.replace(home, notFoundMeta));
+
       const writePage = (path: string, meta: string) => {
         const page = template.replace(home, meta);
         mkdirSync(join(outDir, path), { recursive: true });
@@ -257,7 +381,7 @@ export function pages(): Plugin {
             title: setup.title,
             documentTitle: `${setup.title}, ${SITE.name}`,
             description: setup.description,
-            path: `${path}/`,
+            path,
             image,
           },
           base,
@@ -265,14 +389,15 @@ export function pages(): Plugin {
         writePage(path, meta);
       }
 
-      for (const post of readPosts()) {
+      const posts = readPosts();
+      for (const post of posts) {
         const card = await buildCard(post, outDir);
         const meta = headTags(
           {
             title: post.title,
             documentTitle: `${post.title}, ${SITE.name}`,
             description: post.summary,
-            path: `writing/${post.slug}/`,
+            path: `writing/${post.slug}`,
             image: card
               ? { url: `${SITE.origin}${base}${card}`, alt: post.title, ...CARD, type: "image/png" }
               : homeMeta(base).image,
@@ -282,6 +407,9 @@ export function pages(): Plugin {
         );
         writePage(`writing/${post.slug}`, meta);
       }
+
+      writeFileSync(join(outDir, "sitemap.xml"), buildSitemap(base, posts));
+      writeFileSync(join(outDir, "rss.xml"), buildRss(base, posts));
     },
   };
 }

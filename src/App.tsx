@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router";
 import { HeaderBar } from "./components/HeaderBar.tsx";
+import { ImageModalProvider } from "./components/ImageModal.tsx";
 import { ToastProvider } from "./components/Toast.tsx";
 
 export function App() {
@@ -24,10 +25,12 @@ export function App() {
 
   return (
     <ToastProvider>
-      <HeaderBar />
-      <main id="content" ref={main} tabIndex={-1} className="outline-none">
-        <Outlet />
-      </main>
+      <ImageModalProvider>
+        <HeaderBar />
+        <main id="content" ref={main} tabIndex={-1} className="outline-none">
+          <Outlet />
+        </main>
+      </ImageModalProvider>
     </ToastProvider>
   );
 }

@@ -243,7 +243,8 @@ function Writing() {
               <h3 className="heading">{post.title}</h3>
               <p className="dimmed mt-1 text-[0.95rem] leading-[1.5]">{post.summary}</p>
               <p className="caption dimmed numeric mt-2">
-                {formatDate(post.date)} • {post.minutes} min read • handwritten
+                <time dateTime={post.date}>{formatDate(post.date)}</time> • {post.minutes} min read
+                • handwritten
               </p>
             </div>
             <ChevronRightIcon className="dimmed shrink-0" />
@@ -265,14 +266,14 @@ function Projects() {
     >
       {view === "list" ? (
         <div className="space-y-4">
-          {PROJECTS.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+          {PROJECTS.map((project, index) => (
+            <ProjectCard key={project.id} project={project} priority={index === 0} />
           ))}
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          {PROJECTS.map((project) => (
-            <ProjectTile key={project.id} project={project} />
+          {PROJECTS.map((project, index) => (
+            <ProjectTile key={project.id} project={project} priority={index < 2} />
           ))}
         </div>
       )}
@@ -296,7 +297,7 @@ function ProjectLinks({ project }: { project: Project }) {
   );
 }
 
-function ProjectCard({ project }: { project: Project }) {
+function ProjectCard({ project, priority = false }: { project: Project; priority?: boolean }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -329,12 +330,18 @@ function ProjectCard({ project }: { project: Project }) {
               project.media.length > 1 ? "mt-5 grid gap-4 sm:grid-cols-2" : "mt-5 grid gap-4"
             }
           >
-            {project.media.map(({ alt, caption, ...image }) => (
+            {project.media.map(({ alt, caption, ...image }, mediaIndex) => (
               <figure key={image.src} className="m-0">
-                {/* Terminal captures are far wider than the column, so a click gets the pixels back. */}
                 <ThemedImage
                   image={image}
                   alt={alt}
+                  label={caption}
+                  priority={priority && mediaIndex === 0}
+                  sizes={
+                    project.media && project.media.length > 1
+                      ? "(max-width: 640px) calc(100vw - 4.5rem), 460px"
+                      : "(max-width: 1024px) calc(100vw - 4.5rem), 950px"
+                  }
                   className="h-auto w-full rounded-[9px]"
                   style={{ boxShadow: "0 0 0 1px var(--card-shade-color)" }}
                 />
@@ -393,7 +400,7 @@ function ProjectCard({ project }: { project: Project }) {
   );
 }
 
-function ProjectTile({ project }: { project: Project }) {
+function ProjectTile({ project, priority = false }: { project: Project; priority?: boolean }) {
   const image = project.media?.[0];
 
   return (
@@ -402,6 +409,9 @@ function ProjectTile({ project }: { project: Project }) {
         <ThemedImage
           image={image}
           alt={image.alt}
+          label={image.caption}
+          priority={priority}
+          sizes="(max-width: 640px) calc(100vw - 2rem), 490px"
           className={`aspect-[16/9] w-full ${image.fit === "contain" ? "object-contain" : "object-cover object-top"}`}
         />
       )}

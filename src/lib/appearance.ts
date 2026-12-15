@@ -78,6 +78,7 @@ const isAccentOf = (palette: Palette, value: unknown): value is Accent =>
 
 function storedAccent(palette: Palette): Accent {
   const { accent, key } = PALETTE_DEFAULTS[palette];
+  if (typeof window === "undefined") return accent;
   const stored = localStorage.getItem(key);
   return isAccentOf(palette, stored) ? stored : accent;
 }
@@ -89,11 +90,6 @@ function applyTheme(choice: ThemeChoice) {
   syncThemeColor();
 }
 
-/**
- * The static pages declare a theme-color per OS scheme for the default palette.
- * Once a script runs it knows the real window colour, whatever the palette or
- * an explicit style choice, so both tags take that instead.
- */
 function syncThemeColor() {
   const colour = getComputedStyle(document.documentElement)
     .getPropertyValue("--window-bg-color")
@@ -105,32 +101,39 @@ function syncThemeColor() {
 }
 
 export function useAppearance() {
-  const [theme, setThemeState] = useState<ThemeChoice>(() => {
-    const stored = localStorage.getItem("theme");
-    return isTheme(stored) ? stored : "system";
-  });
-  const [palette, setPaletteState] = useState<Palette>(() => {
-    const stored = localStorage.getItem("palette");
-    return isPalette(stored) ? stored : "catppuccin";
-  });
-  const [accent, setAccentState] = useState<Accent>(() => storedAccent(palette));
+  const [hydrated, setHydrated] = useState(false);
+  const [theme, setThemeState] = useState<ThemeChoice>("system");
+  const [palette, setPaletteState] = useState<Palette>("catppuccin");
+  const [accent, setAccentState] = useState<Accent>("lavender");
 
   useEffect(() => {
+    const rawTheme = localStorage.getItem("theme");
+    const nextTheme: ThemeChoice = isTheme(rawTheme) ? rawTheme : "system";
+    const rawPalette = localStorage.getItem("palette");
+    const nextPalette: Palette = isPalette(rawPalette) ? rawPalette : "catppuccin";
+    setThemeState(nextTheme);
+    setPaletteState(nextPalette);
+    setAccentState(storedAccent(nextPalette));
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
     applyTheme(theme);
     if (theme !== "system") return;
-    // Only the system option keeps tracking the OS afterwards.
     const media = window.matchMedia(DARK_QUERY);
     const onChange = () => applyTheme("system");
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
-  }, [theme]);
+  }, [hydrated, theme]);
 
   useEffect(() => {
+    if (!hydrated) return;
     const root = document.documentElement;
     root.dataset.palette = palette;
     root.dataset.accent = accent;
     syncThemeColor();
-  }, [palette, accent]);
+  }, [hydrated, palette, accent]);
 
   const setTheme = useCallback((next: ThemeChoice) => {
     setThemeState(next);
