@@ -16,6 +16,49 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
+    id: "casmi-2026",
+    name: "Enveda CASMI 2026",
+    kicker: "Kaggle, PyTorch, Triton, Mass Spectrometry",
+    summary:
+      "My 1st-place solution for Kaggle's Enveda CASMI 2026 small-molecule identification competition (0.509 private LB, +0.023 over 2nd). Three orthogonal fragmentation-physics families, a de novo SMILES writer, and a 29-parameter decision layer.",
+    tags: ["PyTorch", "Triton", "Mass Spectrometry", "LightGBM"],
+    stats: [
+      { label: "Preliminary rank", value: "1st" },
+      { label: "Private LB", value: "0.509 (+0.023)" },
+      { label: "Public LB", value: "0.529" },
+      { label: "Structure store", value: "91M molecules" },
+    ],
+    details: [
+      "96.5% of top-25 errors share the exact molecular formula as the ground truth, and public spectra bias unconstrained rerankers toward famous commercial standards. Every model had to pass SwapGuard (permuted-spectrum MRR ≤ 0.100, Spearman ≤ 0.250 on 500 held-out natural products) to prove it actually read peaks.",
+      "Stage 1 narrows 91M PubChem, COCONUT and LOTUS molecules down to ~100 candidates while a 6-encoder / 8-decoder SMILES Transformer draws 512 unguided samples per query and ranks them post-hoc by PMI to cover novel compounds absent from any database.",
+      "Seven models trained from scratch rescore the shortlist across three orthogonal physics families: forward fragmentation DAGs with bilateral missing-peak disproof and Latent-CE, axial comparative transformers (IsoFormer) with a calibrated absence head, and fragmentation-tree cross-attention (TreeCross).",
+      "A 29-parameter two-arm decision layer reorders only within formula buckets and calibrates catalogue vs. de novo interleaving with a 6-feature logistic absence gate before canonical tautomer deduplication.",
+    ],
+    links: [
+      { label: "Read the write-up", href: "/writing/casmi-2026" },
+      { label: "Code", href: "https://github.com/CarsonBurke/casmi", external: true },
+      {
+        label: "Kaggle write-up",
+        href: "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/writeups/1st-place-principled-engineering-is-all-you-need",
+        external: true,
+      },
+    ],
+    media: [
+      {
+        ...media("casmi-shakeup.webp"),
+        alt: "Public vs. Private leaderboard shakeup across all 7,425 teams in Enveda CASMI 2026, showing 97.6% of teams at or above 0.50 public crashing to 0.40 or below while MarvinTMB rose 2,452 places to #1 at 0.509",
+        caption: "Public vs. private leaderboard across all 7,425 teams.",
+        fit: "contain",
+      },
+      {
+        ...media("casmi-architecture.webp"),
+        alt: "Architecture of the 1st-place CASMI 2026 solution: multi-scan MS/MS queries flow into catalogue shortlisting over 91M molecules and a parallel de novo SMILES writer, through three orthogonal fragmentation-physics families, and into a 29-parameter two-arm decision layer outputting Top-25 SMILES",
+        caption: "The winning CASMI 2026 pipeline (v13-winning-submission).",
+        fit: "contain",
+      },
+    ],
+  },
+  {
     id: "kaggriculture",
     name: "Kaggriculture",
     kicker: "Kaggle, PyTorch, Rust, PPO",
