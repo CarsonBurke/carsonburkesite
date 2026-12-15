@@ -14,8 +14,8 @@ export const SETUP_ICONS: Record<SetupPageId, typeof GpuIcon> = {
  * links with aria-current rather than a tab list.
  */
 export function SetupHeader({ page }: { page: SetupPageId }) {
-  const { title, summary } = SETUP_PAGES[page];
-  useDocumentTitle(title);
+  const { title, description, summary } = SETUP_PAGES[page];
+  useDocumentTitle(title, description);
 
   return (
     <header className="mx-auto max-w-5xl px-4 pt-12 pb-10">
