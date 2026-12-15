@@ -6,12 +6,16 @@ export function ThemedImage({
   image,
   alt,
   label,
+  priority = false,
+  sizes,
   className,
   style,
 }: {
   image: Media;
   alt: string;
   label?: string;
+  priority?: boolean;
+  sizes?: string;
   className?: string;
   style?: CSSProperties;
 }) {
@@ -31,15 +35,18 @@ export function ThemedImage({
       aria-label={`Inspect image: ${label || alt || "figure"}`}
       className="block w-full cursor-zoom-in border-0 bg-transparent p-0 text-left"
     >
-      {variants.map(({ src, width, height, display }) => (
+      {variants.map(({ src, srcSet, width, height, display }) => (
         <img
           key={src}
           src={src}
+          srcSet={srcSet}
+          sizes={srcSet ? sizes ?? "100vw" : undefined}
           width={width}
           height={height}
           alt={alt}
-          loading="lazy"
-          decoding="async"
+          loading={priority ? "eager" : "lazy"}
+          decoding={priority ? "sync" : "async"}
+          fetchPriority={priority ? "high" : undefined}
           className={[display, className].filter(Boolean).join(" ")}
           style={style}
         />
