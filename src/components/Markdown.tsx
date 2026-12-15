@@ -1,14 +1,14 @@
-import type { Element } from "hast";
-import ReactMarkdown, { type Components } from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
+import type { HastNode } from "../content/posts.ts";
 import { NEW_TAB } from "../lib/links.ts";
 import { media } from "../lib/media.ts";
 import { ExternalIcon } from "./Icon.tsx";
 import { ThemedImage } from "./ThemedImage.tsx";
 
 const FIGURE_SHADOW = "0 0 0 1px var(--card-shade-color)";
+const POST_IMAGE_SIZES = "(max-width: 768px) calc(100vw - 2rem), 704px";
+const GALLERY_IMAGE_SIZES = "(max-width: 640px) calc(100vw - 2rem), 344px";
 
-/** ```pipeline: one stage per line, fields separated by `|`, drawn as chained chips. */
 function Pipeline({ source }: { source: string }) {
   const stages = source
     .trim()
@@ -20,7 +20,6 @@ function Pipeline({ source }: { source: string }) {
       {stages.map((parts, index) => (
         <div key={parts.join()} className="flex items-stretch gap-2">
           {index > 0 && (
-            // The arrow leads its own chip so a wrapped row never starts orphaned.
             <span
               aria-hidden
               className="self-center text-lg"
@@ -46,7 +45,6 @@ function Pipeline({ source }: { source: string }) {
   );
 }
 
-/** ```youtube: `videoId :: caption` on one line, embedded at 16 by 9. */
 function Youtube({ source }: { source: string }) {
   const [id = "", caption = ""] = source
     .trim()
@@ -73,7 +71,6 @@ function Youtube({ source }: { source: string }) {
   );
 }
 
-/** ```gallery: `file.webp :: caption [:: alt]` per line, laid out as a figure row. */
 function Gallery({ source }: { source: string }) {
   const items = source
     .trim()
@@ -87,12 +84,11 @@ function Gallery({ source }: { source: string }) {
     <div className="my-8 grid gap-4 sm:grid-cols-2">
       {items.map(({ file, caption, alt }) => (
         <figure key={file} className="m-0">
-          {/* Empty alt when the caption already carries the description, so a
-              screen reader reads the sentence once instead of twice. */}
           <ThemedImage
             image={media(file)}
             alt={alt}
             label={caption}
+            sizes={GALLERY_IMAGE_SIZES}
             className="h-auto w-full rounded-[12px]"
             style={{ boxShadow: FIGURE_SHADOW }}
           />
@@ -103,169 +99,263 @@ function Gallery({ source }: { source: string }) {
   );
 }
 
-/** Reads the `language-x` class off a fence's inner <code>. */
-function fenceLanguage(node: Element | undefined) {
-  const code = node?.children[0];
-  if (!code || code.type !== "element") return undefined;
-  const classes = code.properties.className;
-  if (!Array.isArray(classes)) return undefined;
-  return classes
-    .find(
-      (value): value is string =>
-        typeof value === "string" && value.startsWith("language-"),
-    )
+function textContent(node: HastNode): string {
+  if (node.type === "text") return node.value ?? "";
+  return (node.children ?? []).map(textContent).join("");
+}
+
+function classList(node: HastNode): string[] {
+  const raw = node.properties?.className;
+  if (Array.isArray(raw)) return raw.filter((v): v is string => typeof v === "string");
+  if (typeof raw === "string") return raw.split(/\s+/).filter(Boolean);
+  return [];
+}
+
+function fenceLanguage(node: HastNode): string | undefined {
+  const code = node.children?.[0];
+  if (!code || code.type !== "element" || code.tagName !== "code") return undefined;
+  return classList(code)
+    .find((cls) => cls.startsWith("language-"))
     ?.slice("language-".length);
 }
 
-const loneImage = (node: Element | undefined) => {
-  const only = node?.children.length === 1 ? node.children[0] : undefined;
+function loneImage(node: HastNode): HastNode | undefined {
+  const only = node.children?.length === 1 ? node.children[0] : undefined;
   return only?.type === "element" && only.tagName === "img" ? only : undefined;
-};
+}
 
-const components: Components = {
-  h2: ({ children, className, id }) => (
-    <h2 id={id} className={className === "sr-only" ? "sr-only" : "title-2 mt-12 mb-3"}>
-      {children}
-    </h2>
-  ),
-  h3: ({ children }) => <h3 className="title-4 mt-8 mb-2">{children}</h3>,
-  p: ({ children, node }) => {
-    // A standalone image becomes a figure; a <figure> may not sit inside a <p>.
-    const image = loneImage(node);
-    if (image) {
-      const caption = image.properties.title;
+function propStr(node: HastNode, key: string): string | undefined {
+  const val = node.properties?.[key];
+  return typeof val === "string" ? val : undefined;
+}
+
+function textAlign(node: HastNode): CSSProperties["textAlign"] {
+  const align = propStr(node, "align");
+  if (align === "left" || align === "right" || align === "center") return align;
+  return "left";
+}
+
+function renderNode(node: HastNode, key: number, state: { sawImage: boolean }): ReactNode {
+  if (node.type === "text") return node.value ?? null;
+  if (node.type === "root") {
+    return (node.children ?? []).map((child, idx) => renderNode(child, idx, state));
+  }
+  if (node.type !== "element") return null;
+
+  const kids = () => (node.children ?? []).map((child, idx) => renderNode(child, idx, state));
+  const id = propStr(node, "id");
+
+  switch (node.tagName) {
+    case "h2":
       return (
-        <figure className="my-8">
-          {children}
-          {typeof caption === "string" && (
-            <figcaption className="caption dimmed mt-2">{caption}</figcaption>
-          )}
-        </figure>
-      );
-    }
-    return <p className="my-4 leading-[1.65]">{children}</p>;
-  },
-  ul: ({ children }) => <ul className="my-4 list-disc space-y-2 pl-5">{children}</ul>,
-  ol: ({ children }) => <ol className="my-4 list-decimal space-y-2 pl-5">{children}</ol>,
-  li: ({ children, id }) => (
-    <li id={id} className="leading-[1.6]">
-      {children}
-    </li>
-  ),
-  sup: ({ children }) => <sup className="ml-[1px] text-[0.72em] leading-none">{children}</sup>,
-  section: ({ children, ...props }) => {
-    if ("data-footnotes" in props) {
-      return (
-        <section
-          {...props}
-          className="mt-10 border-t border-[var(--card-shade-color)] pt-6 text-[0.92rem] dimmed"
+        <h2
+          key={key}
+          id={id}
+          className={classList(node).includes("sr-only") ? "sr-only" : "title-2 mt-12 mb-3"}
         >
-          {children}
-        </section>
+          {kids()}
+        </h2>
+      );
+    case "h3":
+      return (
+        <h3 key={key} id={id} className="title-4 mt-8 mb-2">
+          {kids()}
+        </h3>
+      );
+    case "h4":
+      return (
+        <h4 key={key} id={id} className="heading mt-6 mb-2">
+          {kids()}
+        </h4>
+      );
+    case "p": {
+      const image = loneImage(node);
+      if (image) {
+        const caption = propStr(image, "title");
+        return (
+          <figure key={key} className="my-8">
+            {renderNode(image, 0, state)}
+            {caption && <figcaption className="caption dimmed mt-2">{caption}</figcaption>}
+          </figure>
+        );
+      }
+      return (
+        <p key={key} className="my-4 leading-[1.65]">
+          {kids()}
+        </p>
       );
     }
-    return <section {...props}>{children}</section>;
-  },
-  hr: () => <hr className="separator my-10 h-px border-0" />,
-  blockquote: ({ children }) => (
-    <blockquote
-      className="my-6 pl-4"
-      style={{ borderLeft: "3px solid var(--accent-bg-color)" }}
-    >
-      {children}
-    </blockquote>
-  ),
-  a: ({ href, children, id, ...props }) => {
-    const external = href?.startsWith("http") ?? false;
-    return (
-      <a
-        id={id}
-        className="link-accent"
-        href={href}
-        {...("data-footnote-ref" in props ? { "data-footnote-ref": "" } : {})}
-        {...("data-footnote-backref" in props ? { "data-footnote-backref": "" } : {})}
-        {...(external ? NEW_TAB : {})}
-      >
-        {children}
-        {external && <ExternalIcon size={12} className="ml-[3px] inline align-baseline" />}
-      </a>
-    );
-  },
-  img: ({ src, alt, title }) => (
-    <ThemedImage
-      image={media(typeof src === "string" ? src : "")}
-      alt={alt ?? ""}
-      label={title}
-      className="h-auto w-full rounded-[12px]"
-      style={{ boxShadow: FIGURE_SHADOW }}
-    />
-  ),
-  table: ({ children }) => (
-    <div className="card my-8 overflow-x-auto">
-      <table className="w-full border-collapse text-left">{children}</table>
-    </div>
-  ),
-  thead: ({ children }) => (
-    <thead style={{ borderBottom: "1px solid var(--card-shade-color)" }}>{children}</thead>
-  ),
-  tr: ({ children }) => (
-    <tr className="[&:not(:first-child)]:border-t [&:not(:first-child)]:border-[var(--card-shade-color)]">
-      {children}
-    </tr>
-  ),
-  th: ({ children, style }) => (
-    <th
-      className="caption-heading px-4 py-3"
-      style={{ textAlign: style?.textAlign ?? "left" }}
-    >
-      {children}
-    </th>
-  ),
-  td: ({ children, style }) => (
-    <td
-      className="numeric px-4 py-3 align-top"
-      style={{ textAlign: style?.textAlign ?? "left" }}
-    >
-      {children}
-    </td>
-  ),
-  code: ({ className, children }) => {
-    const language = /language-(\w+)/.exec(className ?? "")?.[1];
-    const source = String(children);
-
-    if (language === "pipeline") return <Pipeline source={source} />;
-    if (language === "gallery") return <Gallery source={source} />;
-    if (language === "youtube") return <Youtube source={source} />;
-    if (!language)
+    case "br":
+      return <br key={key} />;
+    case "strong":
+      return <strong key={key}>{kids()}</strong>;
+    case "em":
+      return <em key={key}>{kids()}</em>;
+    case "del":
+      return <del key={key}>{kids()}</del>;
+    case "ul":
+      return (
+        <ul key={key} className="my-4 list-disc space-y-2 pl-5">
+          {kids()}
+        </ul>
+      );
+    case "ol":
+      return (
+        <ol key={key} className="my-4 list-decimal space-y-2 pl-5">
+          {kids()}
+        </ol>
+      );
+    case "li":
+      return (
+        <li key={key} id={id} className="leading-[1.6]">
+          {kids()}
+        </li>
+      );
+    case "hr":
+      return <hr key={key} className="separator my-10 h-px border-0" />;
+    case "blockquote":
+      return (
+        <blockquote
+          key={key}
+          className="my-6 pl-4"
+          style={{ borderLeft: "3px solid var(--accent-bg-color)" }}
+        >
+          {kids()}
+        </blockquote>
+      );
+    case "sup":
+      return (
+        <sup key={key} className="ml-[1px] text-[0.72em] leading-none">
+          {kids()}
+        </sup>
+      );
+    case "section": {
+      const isFootnotes =
+        node.properties !== undefined &&
+        ("dataFootnotes" in node.properties || "data-footnotes" in node.properties);
+      if (isFootnotes) {
+        return (
+          <section
+            key={key}
+            data-footnotes=""
+            className="dimmed mt-10 border-t border-[var(--card-shade-color)] pt-6 text-[0.92rem]"
+          >
+            {kids()}
+          </section>
+        );
+      }
+      return <section key={key}>{kids()}</section>;
+    }
+    case "a": {
+      const href = propStr(node, "href") ?? "";
+      const external = href.startsWith("http");
+      const props: Record<string, unknown> = {};
+      if (node.properties && ("dataFootnoteRef" in node.properties || "data-footnote-ref" in node.properties)) {
+        props["data-footnote-ref"] = "";
+      }
+      if (node.properties && ("dataFootnoteBackref" in node.properties || "data-footnote-backref" in node.properties)) {
+        props["data-footnote-backref"] = "";
+      }
+      const ariaLabel = propStr(node, "ariaLabel") ?? propStr(node, "aria-label");
+      return (
+        <a
+          key={key}
+          id={id}
+          href={href}
+          aria-label={ariaLabel}
+          className="link-accent"
+          {...props}
+          {...(external ? NEW_TAB : {})}
+        >
+          {kids()}
+          {external && <ExternalIcon size={12} className="ml-[3px] inline align-baseline" />}
+        </a>
+      );
+    }
+    case "img": {
+      const src = propStr(node, "src") ?? "";
+      const alt = propStr(node, "alt") ?? "";
+      const title = propStr(node, "title");
+      const priority = !state.sawImage;
+      state.sawImage = true;
+      return (
+        <ThemedImage
+          key={key}
+          image={media(src)}
+          alt={alt}
+          label={title}
+          priority={priority}
+          sizes={POST_IMAGE_SIZES}
+          className="h-auto w-full rounded-[12px]"
+          style={{ boxShadow: FIGURE_SHADOW }}
+        />
+      );
+    }
+    case "table":
+      return (
+        <div key={key} className="card my-8 overflow-x-auto">
+          <table className="w-full border-collapse text-left">{kids()}</table>
+        </div>
+      );
+    case "thead":
+      return (
+        <thead key={key} style={{ borderBottom: "1px solid var(--card-shade-color)" }}>
+          {kids()}
+        </thead>
+      );
+    case "tbody":
+      return <tbody key={key}>{kids()}</tbody>;
+    case "tr":
+      return (
+        <tr
+          key={key}
+          className="[&:not(:first-child)]:border-t [&:not(:first-child)]:border-[var(--card-shade-color)]"
+        >
+          {kids()}
+        </tr>
+      );
+    case "th":
+      return (
+        <th key={key} className="caption-heading px-4 py-3" style={{ textAlign: textAlign(node) }}>
+          {kids()}
+        </th>
+      );
+    case "td":
+      return (
+        <td key={key} className="numeric px-4 py-3 align-top" style={{ textAlign: textAlign(node) }}>
+          {kids()}
+        </td>
+      );
+    case "pre": {
+      const language = fenceLanguage(node);
+      const code = node.children?.[0];
+      const source = code ? textContent(code) : "";
+      if (language === "pipeline") return <Pipeline key={key} source={source} />;
+      if (language === "gallery") return <Gallery key={key} source={source} />;
+      if (language === "youtube") return <Youtube key={key} source={source} />;
+      return (
+        <div key={key} className="card my-6 overflow-hidden">
+          <code className="block overflow-x-auto p-4 font-mono text-[0.85rem] leading-relaxed whitespace-pre">
+            {source}
+          </code>
+        </div>
+      );
+    }
+    case "code":
       return (
         <code
+          key={key}
           className="rounded-[6px] px-[5px] py-[2px] font-mono text-[0.88em]"
           style={{ backgroundColor: "color-mix(in srgb, currentColor 8%, transparent)" }}
         >
-          {children}
+          {kids()}
         </code>
       );
+    default:
+      return <Fragment key={key}>{kids()}</Fragment>;
+  }
+}
 
-    // whitespace-pre because the wrapping <pre> is replaced by a styled div.
-    return (
-      <code className="block overflow-x-auto p-4 font-mono text-[0.85rem] leading-relaxed whitespace-pre">
-        {children}
-      </code>
-    );
-  },
-  pre: ({ children, node }) => {
-    const language = fenceLanguage(node);
-    // Block-level custom fences render their own layout; a card would box them.
-    if (language === "pipeline" || language === "gallery" || language === "youtube")
-      return <>{children}</>;
-    return <div className="card my-6 overflow-hidden">{children}</div>;
-  },
-};
-
-export function Markdown({ children }: { children: string }) {
-  return (
-    <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-      {children}
-    </ReactMarkdown>
-  );
+export function Markdown({ tree }: { tree: HastNode }) {
+  return <>{renderNode(tree, 0, { sawImage: false })}</>;
 }

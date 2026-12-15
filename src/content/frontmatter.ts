@@ -1,4 +1,4 @@
-export type Post = {
+export type PostMeta = {
   slug: string;
   title: string;
   date: string;
@@ -7,15 +7,14 @@ export type Post = {
   code?: string;
   video?: string;
   discussion?: string;
-  body: string;
   minutes: number;
+  wordCount: number;
 };
 
-/**
- * Frontmatter here is flat `key: value` lines, so a YAML parser would be dead
- * weight. The build's page prerenderer reads the same posts from disk, so this
- * parser lives on its own rather than inside the browser-only loader.
- */
+export type Post = PostMeta & {
+  body: string;
+};
+
 export function parsePost(slug: string, raw: string): Post {
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/.exec(raw);
   if (!match) throw new Error(`${slug}: missing frontmatter`);
@@ -34,6 +33,8 @@ export function parsePost(slug: string, raw: string): Post {
     return value;
   };
 
+  const wordCount = body.trim().split(/\s+/).filter(Boolean).length;
+
   return {
     slug,
     title: required("title"),
@@ -44,8 +45,9 @@ export function parsePost(slug: string, raw: string): Post {
     video: fields.video,
     discussion: fields.discussion,
     body,
-    minutes: Math.max(1, Math.round(body.split(/\s+/).length / 200)),
+    wordCount,
+    minutes: Math.max(1, Math.round(wordCount / 200)),
   };
 }
 
-export const byNewestFirst = (a: Post, b: Post) => b.date.localeCompare(a.date);
+export const byNewestFirst = (a: PostMeta, b: PostMeta) => b.date.localeCompare(a.date);
